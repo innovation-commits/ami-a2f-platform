@@ -1,0 +1,84 @@
+{% extends "base.html" %}{% block title %}{{ p.name }}{% endblock %}
+{% block content %}
+<p class="small"><a href="/explore">← Opportunities</a> · <a href="/institutions/{{ p.institution_id }}">{{ p.institution }}</a></p>
+<h1>{{ p.name }} {% if p.is_demo %}<span class="badge b-demo">DEMO</span>{% endif %}</h1>
+<p class="sub">{{ p.product_id }} · version {{ p.version }} · {{ p.verification_status|badge }} {{ p.publication_state|badge }} {{ p.availability_status|badge }}</p>
+{% if p.verification_status != 'verified' %}<div class="notice"><strong>Not verified.</strong> These details come from {{ 'a legacy workbook' if lineage else 'an unreviewed source' }} and have not been checked against a current official source. Do not tell an SME this opportunity is open. {{ p.availability_note or '' }}</div>{% endif %}
+{% if p.is_demo %}<div class="notice demo">Fictional record used to demonstrate the platform. Not a real funder.</div>{% endif %}
+<div class="layout-side">
+<div>
+  <div class="card"><h2 style="margin-top:0">Terms</h2>
+  <dl class="kv">
+    <dt>Institution</dt><dd><a href="/institutions/{{ p.institution_id }}">{{ p.institution }}</a> ({{ p.institution_type|replace('_',' ') }})</dd>
+    <dt>Instrument</dt><dd>{{ p.instrument_class|capitalize }} · {{ p.instrument_type|replace('_',' ') }}</dd>
+    <dt>Access route</dt><dd>{{ p.access_route|replace('_',' ') }}{% if p.intermediary_note %}<div class="small">{{ p.intermediary_note }}</div>{% endif %}</dd>
+    <dt>Ticket size</dt><dd>{% if p.ticket_min is not none or p.ticket_max is not none %}{{ p.ticket_min|money }}–{{ p.ticket_max|money(p.ticket_currency) }}{% else %}Not standardised{% endif %}{% if p.ticket_note %}<div class="small muted">{{ p.ticket_note }}</div>{% endif %}</dd>
+    <dt>Pricing</dt><dd>{{ p.pricing_note or 'Not recorded' }}</dd>
+    <dt>Tenor</dt><dd>{{ p.tenor_note or 'Not recorded' }}</dd>
+    <dt>Security / match</dt><dd>{{ p.security_note or 'Not recorded' }}</dd>
+    <dt>Purposes</dt><dd class="pill-list">{% for x in p.purposes %}<span>{{ x|replace('_',' ') }}</span>{% endfor %}</dd>
+    <dt>Sectors</dt><dd class="pill-list">{% for x in p.sectors %}<span>{{ x|replace('_',' ') }}</span>{% endfor %}{% if p.sector_note %}<div class="small">{{ p.sector_note }}</div>{% endif %}</dd>
+    <dt>Stages</dt><dd class="pill-list">{% for x in p.stages %}<span>{{ x|replace('_',' ') }}</span>{% endfor %}</dd>
+    <dt>Target groups</dt><dd class="pill-list">{% for x in p.target_groups %}<span>{{ x|replace('_',' ') }}</span>{% else %}None recorded{% endfor %}</dd>
+    <dt>Coverage</dt><dd>{% for c in coverage %}{{ c.name }}{% if c.location_tags %} (restricted: {{ c.location_tags|join(', ') }}){% endif %}{% if not loop.last %}, {% endif %}{% endfor %}</dd>
+    <dt>Application route</dt><dd>{{ p.application_route or '—' }}{% if p.application_channels %}<div class="small">Channels: {{ p.application_channels|join(', ')|replace('_',' ') }}</div>{% endif %}</dd>
+    <dt>Official source</dt><dd>{% if p.official_source_url %}<a href="{{ p.official_source_url }}" target="_blank" rel="noopener noreferrer">{{ p.official_source_url }}</a>{% else %}—{% endif %}</dd>
+    <dt>Last checked / verified</dt><dd>{{ p.last_checked_at|fdate }} / {{ p.last_verified_at|fdate }}</dd>
+    {% if p.screening_note %}<dt>Screening note</dt><dd class="small">{{ p.screening_note }}</dd>{% endif %}
+    {% if p.summary %}<dt>Summary</dt><dd class="small">{{ p.summary }}</dd>{% endif %}
+  </dl></div>
+
+  <div class="card" id="rules"><h2 style="margin-top:0">Eligibility rules</h2>
+  <p class="small muted">Only <strong>hard + published + approved</strong> rules can exclude an SME. Draft, interpreted or assumed rules produce “verification required”.</p>
+  {% if rules %}<div class="table-wrap"><table><tr><th>Criterion</th><th>Encoded test</th><th>Kind</th><th>Basis</th><th>Review</th>{% if can('rules.approve') %}<th></th>{% endif %}</tr>
+  {% for r in rules %}<tr><td>{{ r.criterion_text }}{% if r.source_quote and internal %}<details class="small"><summary>Source text</summary>{{ r.source_quote }}</details>{% endif %}</td>
+    <td class="mono">{{ r.attr_label }} {{ r.operator }} {{ r.value if r.value is not none else '' }}{{ ' ' ~ r.currency if r.currency else '' }}{% if r.applies_if %}<div class="small">only if {{ r.applies_if.attribute }} {{ r.applies_if.operator }} {{ r.applies_if.value }}</div>{% endif %}</td>
+    <td>{{ r.rule_kind }}</td><td>{{ r.basis|badge('basis') }}</td><td>{{ r.review_state|badge }}<div class="small muted">v{{ r.rule_version }}</div></td>
+    {% if can('rules.approve') %}<td>{% if r.review_state == 'draft' %}
+      <details><summary class="small">Review</summary>
+      <form method="post" action="/rules/{{ r.rule_id }}/approve"><input type="hidden" name="csrf" value="{{ csrf }}">
+        <label>Basis after review</label><select name="basis"><option value="published">published (official text says this)</option><option value="interpreted" {% if r.basis=='interpreted' %}selected{% endif %}>interpreted</option><option value="assumed" {% if r.basis=='assumed' %}selected{% endif %}>assumed</option></select>
+        <label>Rationale</label><input type="text" name="rationale" required minlength="5"><button class="btn small">Approve</button></form>
+      <form method="post" action="/rules/{{ r.rule_id }}/reject"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="text" name="rationale" placeholder="Reason" required minlength="5"><button class="btn small danger">Reject</button></form>
+      </details>{% endif %}</td>{% endif %}
+  </tr>{% endfor %}</table></div>
+  {% else %}<p class="muted">No eligibility rules recorded. Matching will report “insufficient evidence”.</p>{% endif %}</div>
+
+  <div class="card"><h2 style="margin-top:0">Document requirements</h2>
+  <p class="small muted">Published at application · common due diligence (confirm) · stage-triggered · not stated. “Not stated” does not mean “not required”.</p>
+  {% set stage_names = {'application':'Application stage','due_diligence':'Due diligence (confirm with funder)','stage_triggered':'If applicable / stage-triggered','not_stated':'Not stated by source'} %}
+  {% for st in ['application','due_diligence','stage_triggered','not_stated'] %}{% set ds = docs|selectattr('stage','equalto',st)|list %}
+  {% if ds %}<h3>{{ stage_names[st] }}</h3><div class="pill-list">{% for d in ds %}<span title="{{ d.note or '' }}">{{ d.label }}{% if d.mandatory %} *{% endif %}</span>{% endfor %}</div>{% endif %}{% endfor %}
+  {% if not docs %}<p class="muted">None recorded.</p>{% endif %}
+  <p class="small muted">* mandatory at application. Group-level items are satisfied by any specific document in that group.</p></div>
+
+  <div class="card" id="calls"><h2 style="margin-top:0">Calls and windows</h2>
+  {% if calls %}<table><tr><th>Call</th><th>Opens</th><th>Closes</th><th>Status</th><th></th></tr>
+  {% for c in calls %}<tr><td>{{ c.name }}{% if c.window_note %}<div class="small muted">{{ c.window_note }}</div>{% endif %}<div class="small muted">{{ c.call_id }}</div></td>
+    <td>{{ c.opens_at|fdate }}</td><td>{{ c.closes_at|fdate }}</td><td>{{ c.application_status|badge }} {{ c.verification_status|badge }} {{ c.publication_state|badge }}</td>
+    <td>{% if can('catalogue.verify') and c.verification_status != 'verified' %}{% set et='call' %}{% set eid=c.call_id %}{% include "_verify_form.html" %}{% endif %}
+        {% if can('catalogue.publish') and c.verification_status == 'verified' and c.publication_state != 'published' %}{% set et='call' %}{% set eid=c.call_id %}{% include "_publish_form.html" %}{% endif %}</td></tr>{% endfor %}</table>
+  {% else %}<p class="muted">No time-bound calls recorded. Evergreen products may still accept applications; check availability status.</p>{% endif %}</div>
+</div>
+<aside>
+  {% if can('catalogue.verify') or can('catalogue.publish') %}<div class="card"><h2 style="margin-top:0">Review actions</h2>
+    {% if can('catalogue.verify') %}<h3>Verify against official source</h3>{% set et='product' %}{% set eid=p.product_id %}{% include "_verify_form.html" %}{% endif %}
+    {% if can('catalogue.publish') %}<h3>Publish</h3>{% if p.verification_status == 'verified' and p.publication_state != 'published' %}{% set et='product' %}{% set eid=p.product_id %}{% include "_publish_form.html" %}
+      {% elif p.publication_state == 'published' %}<p class="small">Published.</p>{% else %}<p class="small muted">Verify first. The verifier cannot also publish.</p>{% endif %}
+      <details><summary class="small">Suspend / retire</summary><form method="post" action="/records/product/{{ p.product_id }}/state"><input type="hidden" name="csrf" value="{{ csrf }}">
+      <select name="state"><option value="suspended">Temporarily unavailable (suspend)</option><option value="retired">Retired</option><option value="superseded">Superseded</option></select>
+      <input type="text" name="rationale" placeholder="Reason" required minlength="5"><button class="btn small danger">Apply</button></form></details>{% endif %}
+  </div>{% endif %}
+  {% if programmes %}<div class="card"><h2 style="margin-top:0">Programme usage</h2>{% for g in programmes %}<div><a href="/programmes/{{ g.programme_id }}">{{ g.name }}</a> <span class="small muted">{{ g.relation|replace('_',' ') }}</span></div>{% endfor %}
+    <p class="small muted">Programme links are optional tags; they are not part of the product's identity.</p></div>{% endif %}
+  {% if internal %}
+  <div class="card"><h2 style="margin-top:0">Evidence</h2>{% for e in evidence %}<div class="small" style="margin-bottom:8px;border-bottom:1px solid var(--line);padding-bottom:6px">
+     {{ e.source_type|replace('_',' ') }} · observed {{ e.observed_at|fdate }} · {{ e.review_state|badge }}{% if e.field_name %} · field: {{ e.field_name }}{% endif %}<br>
+     <span class="mono">{{ e.url_or_file }}</span><div>{{ (e.excerpt or '')[:400] }}</div></div>{% else %}<p class="muted small">No evidence recorded.</p>{% endfor %}</div>
+  <div class="card"><h2 style="margin-top:0">Source lineage</h2>{% for l in lineage %}<div class="small">{{ l.file_name }} · {{ l.sheet_name }} row {{ l.row_ref }} · {{ l.disposition|badge }}</div>{% else %}<p class="small muted">Created in the platform (no legacy row).</p>{% endfor %}</div>
+  <div class="card"><h2 style="margin-top:0">Version history</h2>{% for v in versions %}<div class="small">v{{ v.version }} · {{ v.published_at|fdate }} · {{ v.published_by }} · {{ v.rationale }}</div>{% else %}<p class="small muted">Never published.</p>{% endfor %}
+    {% for h in history %}<div class="small muted">{{ h.created_at|fdate }} {{ h.action }} by {{ h.actor }} ({{ h.actor_role }}){% if h.rationale %}: {{ h.rationale }}{% endif %}</div>{% endfor %}</div>
+  {% endif %}
+</aside>
+</div>
+{% endblock %}

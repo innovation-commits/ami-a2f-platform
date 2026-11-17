@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% block title %}{{ i.display_name }}{% endblock %}
+{% block content %}
+<p class="small"><a href="/institutions">← Institutions</a></p>
+<h1>{{ i.display_name }} {% if i.is_demo %}<span class="badge b-demo">DEMO</span>{% endif %}</h1>
+<p class="sub">{{ i.institution_id }} · {{ i.type_label }} · {{ i.verification_status|badge }} {{ i.publication_state|badge }}</p>
+<div class="layout-side"><div>
+<div class="card"><dl class="kv">
+  <dt>Homepage</dt><dd>{% if i.homepage_url %}<a href="{{ i.homepage_url }}" target="_blank" rel="noopener noreferrer">{{ i.homepage_url }}</a>{% else %}—{% endif %}</dd>
+  <dt>Headquarters</dt><dd>{{ i.hq_country or '—' }}</dd>
+  <dt>Institution footprint</dt><dd>{% for c in coverage %}{{ c.name }}{% if not loop.last %}, {% endif %}{% else %}Not recorded{% endfor %}</dd>
+  <dt>Public contact</dt><dd>{{ i.contact_public or '—' }}</dd>
+  {% if internal and i.contact_internal %}<dt>Internal contact</dt><dd>{{ i.contact_internal }}</dd>{% endif %}
+  <dt>Last verified</dt><dd>{{ i.last_verified_at|fdate }}</dd>
+  {% if i.notes %}<dt>Notes</dt><dd class="small">{{ i.notes }}</dd>{% endif %}
+</dl></div>
+<div class="card"><h2 style="margin-top:0">Products ({{ products|length }})</h2>
+<table><tr><th>Product</th><th>Instrument</th><th>Countries</th><th>Status</th></tr>
+{% for p in products %}<tr><td><a href="/products/{{ p.product_id }}">{{ p.name }}</a></td><td>{{ p.instrument_class }}</td><td>{{ (p.countries or [])|join(', ') }}</td>
+<td>{{ p.verification_status|badge }} {{ p.publication_state|badge }} {{ p.availability_status|badge }}</td></tr>{% else %}<tr><td colspan="4" class="muted">No products recorded yet (research task).</td></tr>{% endfor %}</table></div>
+<div class="card"><h2 style="margin-top:0">Calls ({{ calls|length }})</h2>
+{% for c in calls %}<div>{{ c.name }} · closes {{ c.closes_at|fdate }} · {{ c.application_status|badge }} {{ c.verification_status|badge }}</div>{% else %}<p class="muted">None. A closed call never closes the institution.</p>{% endfor %}</div>
+</div><aside>
+{% if can('catalogue.verify') %}<div class="card"><h2 style="margin-top:0">Verify institution</h2>{% set et='institution' %}{% set eid=i.institution_id %}{% include "_verify_form.html" %}
+{% if can('catalogue.publish') and i.verification_status == 'verified' and i.publication_state != 'published' %}{% include "_publish_form.html" %}{% endif %}</div>
+{% elif can('catalogue.publish') and i.verification_status == 'verified' and i.publication_state != 'published' %}<div class="card">{% set et='institution' %}{% set eid=i.institution_id %}{% include "_publish_form.html" %}</div>{% endif %}
+{% if internal %}<div class="card"><h2 style="margin-top:0">Monitored sources</h2>{% for s in sources %}<div class="small"><a href="/sources/{{ s.source_id }}">{{ s.name }}</a> {{ s.health|badge }} {% if not s.active %}<span class="badge b-muted">inactive</span>{% endif %}</div>{% else %}<p class="small muted">None.</p>{% endfor %}</div>
+<div class="card"><h2 style="margin-top:0">Lineage</h2>{% for l in lineage %}<div class="small">{{ l.file_name }} · {{ l.sheet_name }} row {{ l.row_ref }} · {{ l.disposition|badge }}</div>{% else %}<p class="small muted">None.</p>{% endfor %}</div>
+<div class="card"><h2 style="margin-top:0">Evidence</h2>{% for e in evidence %}<div class="small">{{ e.source_type|replace('_',' ') }} · {{ e.observed_at|fdate }} · <span class="mono">{{ e.url_or_file }}</span></div>{% else %}<p class="small muted">None.</p>{% endfor %}</div>{% endif %}
+</aside></div>
+{% endblock %}

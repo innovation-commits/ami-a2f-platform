@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}Programme views{% endblock %}
+{% block content %}
+<h1>Programme views</h1>
+<p class="sub">A programme is a saved audience over the one master catalogue. Creating a programme never copies records and never changes product identity.</p>
+<div class="layout-side"><div class="card table-wrap"><table>
+<tr><th>Programme</th><th>Type</th><th>Filter</th><th class="right">Curated links</th></tr>
+{% for g in rows %}<tr><td><a href="/programmes/{{ g.programme_id }}">{{ g.name }}</a><div class="small muted">{{ g.description or '' }}</div></td>
+<td>{% if g.is_historical %}<span class="badge b-muted">historical / provenance</span>{% else %}<span class="badge b-ok">active view</span>{% endif %}</td>
+<td class="small mono">{{ g.filter_spec }}</td><td class="right">{{ g.curated }}</td></tr>{% endfor %}</table></div>
+{% if can('programmes.manage') %}<div class="card"><h2 style="margin-top:0">New programme view</h2>
+<form method="post" action="/programmes"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Name</label><input type="text" name="name" required><label>Description</label><input type="text" name="description">
+<label>Countries</label><select name="countries" multiple size="5">{% for c in countries %}<option value="{{ c.iso2 }}">{{ c.name }}</option>{% endfor %}</select>
+<label>Sectors</label><select name="sectors" multiple size="5">{% for t in tax.sector %}<option value="{{ t.code }}">{{ t.label }}</option>{% endfor %}</select>
+<label>Target groups</label><select name="target_groups" multiple size="5">{% for t in tax.target_group %}<option value="{{ t.code }}">{{ t.label }}</option>{% endfor %}</select>
+<label>Instrument classes</label><select name="instrument_classes" multiple size="4">{% for t in tax.instrument_class %}<option value="{{ t.code }}">{{ t.label }}</option>{% endfor %}</select>
+<label style="font-weight:400"><input type="checkbox" name="published_only" value="1" checked> Published &amp; verified only</label>
+<p><button class="btn">Create view</button></p></form></div>{% endif %}</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}{% block title %}SME matching{% endblock %}
+{% block content %}
+<h1>SME matching workspace</h1>
+<p class="sub">Hard eligibility first, then availability, then documents, then ranking. Unknown answers never count as a pass. Results describe product fit, not the chance of approval.</p>
+<div class="layout-side">
+<div class="card">
+<h2 style="margin-top:0">New SME profile</h2>
+<form method="post" action="/match/profiles"><input type="hidden" name="csrf" value="{{ csrf }}">
+  <label for="label">Profile label (use a code, not the business name)</label><input id="label" type="text" name="label" required maxlength="80" placeholder="e.g. KE-NBO-0042">
+  <div class="filters">
+  {% for a in attrs %}
+    <div {% if a.data_type in ('money','multi_enum') %}class="wide"{% endif %}>
+    {% if a.data_type == 'boolean' %}
+      <label for="{{ a.code }}">{{ a.label }}</label><select id="{{ a.code }}" name="{{ a.code }}"><option value="">Unknown</option><option value="yes">Yes</option><option value="no">No</option></select>
+    {% elif a.data_type == 'money' %}
+      <label for="{{ a.code }}__amount">{{ a.label }}</label>
+      <div style="display:flex;gap:6px"><input id="{{ a.code }}__amount" type="number" min="0" step="any" name="{{ a.code }}__amount"><input aria-label="{{ a.label }} currency" type="text" name="{{ a.code }}__currency" maxlength="3" value="KES" style="max-width:80px"></div>
+    {% elif a.data_type == 'multi_enum' %}
+      <label>{{ a.label }}</label><div class="small">{% for o in opts[a.code] %}<label style="display:inline;font-weight:400;margin-right:10px"><input type="checkbox" name="{{ a.code }}" value="{{ o.code }}"> {{ o.label }}</label>{% endfor %}</div>
+    {% elif a.code == 'country' %}
+      <label for="country">{{ a.label }}</label><select id="country" name="country"><option value="">Unknown</option>{% for c in countries %}<option value="{{ c.iso2 }}" {% if c.iso2 == 'KE' %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select>
+    {% elif a.taxonomy %}
+      <label for="{{ a.code }}">{{ a.label }}</label><select id="{{ a.code }}" name="{{ a.code }}"><option value="">Unknown</option>{% for o in opts[a.code] %}<option value="{{ o.code }}">{{ o.label }}</option>{% endfor %}</select>
+    {% else %}
+      <label for="{{ a.code }}">{{ a.label }}{% if a.unit %} ({{ a.unit }}){% endif %}</label><input id="{{ a.code }}" type="number" step="any" min="0" name="{{ a.code }}">
+    {% endif %}
+    </div>
+  {% endfor %}
+  </div>
+  <h3>Documents the SME has now</h3>
+  <div class="small" style="columns:2 260px">{% for d in docs %}<label style="display:block;font-weight:400;break-inside:avoid"><input type="checkbox" name="documents_held" value="{{ d.code }}"> {{ d.label }}</label>{% endfor %}</div>
+  <h3>Catalogue scope</h3>
+  <label style="font-weight:400"><input type="radio" name="scope" value="published_only" checked> Published and verified records only (default; required for advice)</label>
+  <label style="font-weight:400"><input type="radio" name="scope" value="include_unverified"> Include unverified records (research view: they can only return “verification required”)</label>
+  <h3>Consent</h3>
+  <div class="notice small">{{ consent_text }}</div>
+  <label style="font-weight:400"><input type="checkbox" name="consent" value="yes" required> The SME owner gave this consent</label>
+  <label for="retention_days">Delete profile after (days)</label><input id="retention_days" type="number" name="retention_days" value="365" min="30" max="1095">
+  <p><button class="btn brand">Save profile and run match</button></p>
+</form></div>
+<aside class="card"><h2 style="margin-top:0">Your SME profiles</h2>
+{% for s in profiles %}<div style="margin-bottom:8px"><strong>{{ s.label }}</strong> <span class="small muted">{{ s.sme_profile_id }}</span>{% if s.any_stale %} <span class="badge b-warn">results stale</span>{% endif %}
+  <div class="small muted">Last run {{ s.last_run|fdate }} · delete by {{ s.retention_until|fdate }}</div>
+  <form class="inline" method="post" action="/match/profiles/{{ s.sme_profile_id }}/run"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="scope" value="published_only"><button class="btn small">Re-run</button></form>
+  <form class="inline" method="post" action="/match/profiles/{{ s.sme_profile_id }}/run"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="scope" value="include_unverified"><button class="btn small secondary">Re-run incl. unverified</button></form>
+</div>{% else %}<p class="muted small">None yet. Profiles are visible only to you and administrators.</p>{% endfor %}</aside>
+</div>
+{% endblock %}

@@ -1,0 +1,2 @@
+<button class="btn small {% if pid in shortlist %}brand{% else %}secondary{% endif %}" hx-post="/shortlist/{{ pid }}" hx-swap="outerHTML"
+  aria-pressed="{{ 'true' if pid in shortlist else 'false' }}">{% if pid in shortlist %}✓ Shortlisted{% else %}+ Shortlist{% endif %}</button>

@@ -1,0 +1,39 @@
+# Local / single-host deployment: Postgres + migrations + web + background worker.
+# Production: put a TLS-terminating reverse proxy in front of `web`, use a managed Postgres with encryption at rest
+# and automated backups, and keep secrets in the host's secret manager (not in this file).
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      A2F_OWNER_PASSWORD: ${A2F_OWNER_PASSWORD:?set A2F_OWNER_PASSWORD}
+      A2F_APP_PASSWORD: ${A2F_APP_PASSWORD:?set A2F_APP_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./scripts/docker_init_roles.sh:/docker-entrypoint-initdb.d/10_roles.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 20
+  migrate:
+    build: .
+    command: ["sh", "-c", "alembic upgrade head && python -m a2f.cli seed-reference && python -m a2f.cli seed-decisions"]
+    env_file: .env
+    depends_on:
+      db: {condition: service_healthy}
+  web:
+    build: .
+    env_file: .env
+    ports: ["8000:8000"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    restart: unless-stopped
+  worker:
+    build: .
+    command: ["python", "-m", "a2f.cli", "worker", "--tick", "30"]
+    env_file: .env
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    restart: unless-stopped
+volumes:
+  pgdata:

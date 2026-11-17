@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block title %}{{ s.name }}{% endblock %}
+{% block content %}
+<p class="small"><a href="/sources">← Sources</a></p>
+<h1>{{ s.name }}</h1><p class="sub">{{ s.source_id }} · {{ s.health|badge }} · <a href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.url }}</a></p>
+<div class="layout-side"><div>
+<div class="card"><dl class="kv small">
+<dt>Class / connector</dt><dd>{{ s.source_class }} / {{ s.connector_type }}</dd><dt>Institution</dt><dd>{{ s.institution or '—' }}</dd>
+<dt>Approved</dt><dd>{{ s.approved_at|fdate }} by {{ s.approved_by or '—' }}</dd><dt>Active</dt><dd>{{ s.active }}</dd>
+<dt>Cadence</dt><dd>{{ s.cadence_minutes or '—' }} min · politeness {{ s.min_interval_seconds }} s/domain</dd>
+<dt>Last run / success</dt><dd>{{ s.last_run_at|fdate }} / {{ s.last_success_at|fdate }}</dd><dt>Consecutive failures</dt><dd>{{ s.consecutive_failures }}</dd>
+<dt>Last error</dt><dd>{{ s.last_error or '—' }}</dd><dt>robots.txt</dt><dd>{{ dom.robots_status if dom else 'not fetched yet' }} {{ ('· fetched ' ~ (dom.robots_fetched_at|fdate)) if dom and dom.robots_fetched_at else '' }}</dd>
+<dt>Terms note</dt><dd>{{ s.terms_note or '—' }}</dd></dl></div>
+<div class="card"><h2 style="margin-top:0">Run log</h2><table class="small"><tr><th>Run</th><th>Started</th><th>Status</th><th>HTTP</th><th>Items</th><th>New</th><th>Changes</th><th>Error</th></tr>
+{% for r in runs %}<tr><td class="mono">{{ r.run_id }}</td><td>{{ r.started_at }}</td><td>{{ r.status|badge }}</td><td>{{ r.http_status or '' }}</td><td>{{ r.items_found }}</td><td>{{ r.candidates_created }}</td><td>{{ r.changes_detected }}</td><td>{{ (r.error or '')[:100] }}</td></tr>
+{% else %}<tr><td colspan="8" class="muted">Never run.</td></tr>{% endfor %}</table></div></div>
+<aside><div class="card"><h2 style="margin-top:0">Actions</h2>
+{% if can('sources.approve') and not s.approved_at %}<form method="post" action="/sources/{{ s.source_id }}/approve"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label>I reviewed the site terms and robots.txt</label><input type="text" name="terms_note" placeholder="What you checked" required><button class="btn small brand">Approve &amp; activate</button></form>{% endif %}
+{% if can('sources.run') and s.approved_at %}<form method="post" action="/sources/{{ s.source_id }}/run"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small">Queue a check now</button></form>{% endif %}
+{% if can('sources.manage') and s.active %}<form method="post" action="/sources/{{ s.source_id }}/deactivate"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small danger">Deactivate</button></form>{% endif %}
+{% if can('sources.manage') %}<details><summary class="small">Parser configuration</summary><form method="post" action="/sources/{{ s.source_id }}/config"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Connector</label><select name="connector_type">{% for c in ['html_listing','html_page','rss','api','none'] %}<option {% if s.connector_type == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+<label>Cadence (minutes)</label><input type="number" name="cadence_minutes" value="{{ s.cadence_minutes or 1440 }}" min="15"><label>JSON</label><textarea name="parser_config" class="mono" rows="8">{{ config }}</textarea><button class="btn small">Save</button></form></details>{% endif %}
+</div></aside></div>
+{% endblock %}

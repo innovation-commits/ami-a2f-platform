@@ -1,0 +1,2350 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "AMI A2F Intelligence & Matching Platform",
+  "version": "0.1.0"
+ },
+ "paths": {
+  "/login": {
+   "get": {
+    "summary": "Login Form",
+    "operationId": "login_form_login_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "summary": "Login",
+    "operationId": "login_login_post",
+    "requestBody": {
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_login_login_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/logout": {
+   "post": {
+    "summary": "Logout",
+    "operationId": "logout_logout_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/match": {
+   "get": {
+    "summary": "Match Home",
+    "operationId": "match_home_match_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/match/profiles": {
+   "post": {
+    "summary": "Match Create",
+    "operationId": "match_create_match_profiles_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/match/profiles/{sid}/run": {
+   "post": {
+    "summary": "Match Rerun",
+    "operationId": "match_rerun_match_profiles__sid__run_post",
+    "parameters": [
+     {
+      "name": "sid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Sid"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_match_rerun_match_profiles__sid__run_post"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/match/runs/{rid}": {
+   "get": {
+    "summary": "Match Run View",
+    "operationId": "match_run_view_match_runs__rid__get",
+    "parameters": [
+     {
+      "name": "rid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Rid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/match/runs/{rid}/override": {
+   "post": {
+    "summary": "Match Override",
+    "operationId": "match_override_match_runs__rid__override_post",
+    "parameters": [
+     {
+      "name": "rid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Rid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_match_override_match_runs__rid__override_post"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/discovery": {
+   "get": {
+    "summary": "Inbox",
+    "operationId": "inbox_discovery_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/discovery/{cid}": {
+   "get": {
+    "summary": "Candidate",
+    "operationId": "candidate_discovery__cid__get",
+    "parameters": [
+     {
+      "name": "cid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Cid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/snapshots/{sid}": {
+   "get": {
+    "summary": "Snapshot View",
+    "operationId": "snapshot_view_snapshots__sid__get",
+    "parameters": [
+     {
+      "name": "sid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Sid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/discovery/{cid}/{action}": {
+   "post": {
+    "summary": "Candidate Action",
+    "operationId": "candidate_action_discovery__cid___action__post",
+    "parameters": [
+     {
+      "name": "cid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Cid"
+      }
+     },
+     {
+      "name": "action",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Action"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/sources": {
+   "get": {
+    "summary": "Sources",
+    "operationId": "sources_sources_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "summary": "Source Add",
+    "operationId": "source_add_sources_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/sources/{sid}": {
+   "get": {
+    "summary": "Source Detail",
+    "operationId": "source_detail_sources__sid__get",
+    "parameters": [
+     {
+      "name": "sid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Sid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/sources/{sid}/{action}": {
+   "post": {
+    "summary": "Source Action",
+    "operationId": "source_action_sources__sid___action__post",
+    "parameters": [
+     {
+      "name": "sid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Sid"
+      }
+     },
+     {
+      "name": "action",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Action"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/notifications": {
+   "get": {
+    "summary": "Notifications",
+    "operationId": "notifications_notifications_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/notifications/read": {
+   "post": {
+    "summary": "Notifications Read",
+    "operationId": "notifications_read_notifications_read_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/": {
+   "get": {
+    "summary": "Dashboard",
+    "operationId": "dashboard__get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/explore": {
+   "get": {
+    "summary": "Explore",
+    "operationId": "explore_explore_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/explore/save-view": {
+   "post": {
+    "summary": "Save View",
+    "operationId": "save_view_explore_save_view_post",
+    "requestBody": {
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_save_view_explore_save_view_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/shortlist/{pid}": {
+   "post": {
+    "summary": "Shortlist Toggle",
+    "operationId": "shortlist_toggle_shortlist__pid__post",
+    "parameters": [
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Pid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/compare": {
+   "get": {
+    "summary": "Compare",
+    "operationId": "compare_compare_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/products/{pid}": {
+   "get": {
+    "summary": "Product Detail",
+    "operationId": "product_detail_products__pid__get",
+    "parameters": [
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Pid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/records/{etype}/{eid}/verify": {
+   "post": {
+    "summary": "Record Verify",
+    "operationId": "record_verify_records__etype___eid__verify_post",
+    "parameters": [
+     {
+      "name": "etype",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Etype"
+      }
+     },
+     {
+      "name": "eid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Eid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_record_verify_records__etype___eid__verify_post"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/records/{etype}/{eid}/publish": {
+   "post": {
+    "summary": "Record Publish",
+    "operationId": "record_publish_records__etype___eid__publish_post",
+    "parameters": [
+     {
+      "name": "etype",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Etype"
+      }
+     },
+     {
+      "name": "eid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Eid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_record_publish_records__etype___eid__publish_post"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/records/{etype}/{eid}/state": {
+   "post": {
+    "summary": "Record State",
+    "operationId": "record_state_records__etype___eid__state_post",
+    "parameters": [
+     {
+      "name": "etype",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Etype"
+      }
+     },
+     {
+      "name": "eid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Eid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_record_state_records__etype___eid__state_post"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/rules/{rid}/{action}": {
+   "post": {
+    "summary": "Rule Action",
+    "operationId": "rule_action_rules__rid___action__post",
+    "parameters": [
+     {
+      "name": "rid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Rid"
+      }
+     },
+     {
+      "name": "action",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Action"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_rule_action_rules__rid___action__post"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/institutions": {
+   "get": {
+    "summary": "Institutions",
+    "operationId": "institutions_institutions_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/institutions/{iid}": {
+   "get": {
+    "summary": "Institution Detail",
+    "operationId": "institution_detail_institutions__iid__get",
+    "parameters": [
+     {
+      "name": "iid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Iid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/programmes": {
+   "get": {
+    "summary": "Programmes",
+    "operationId": "programmes_programmes_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "summary": "Programme Create",
+    "operationId": "programme_create_programmes_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/programmes/{gid}": {
+   "get": {
+    "summary": "Programme View",
+    "operationId": "programme_view_programmes__gid__get",
+    "parameters": [
+     {
+      "name": "gid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Gid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/exports/published.{fmt}": {
+   "get": {
+    "summary": "Export Published",
+    "description": "Approved-record export. Only published, verified, non-demo records; no SME data; no internal contacts.",
+    "operationId": "export_published_exports_published__fmt__get",
+    "parameters": [
+     {
+      "name": "fmt",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Fmt"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin": {
+   "get": {
+    "summary": "Admin Home",
+    "operationId": "admin_home_admin_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/users": {
+   "post": {
+    "summary": "User Create",
+    "operationId": "user_create_admin_users_post",
+    "requestBody": {
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_user_create_admin_users_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/users/{uid}/update": {
+   "post": {
+    "summary": "User Update",
+    "operationId": "user_update_admin_users__uid__update_post",
+    "parameters": [
+     {
+      "name": "uid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Uid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_user_update_admin_users__uid__update_post"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/api-keys": {
+   "post": {
+    "summary": "Api Key Create",
+    "operationId": "api_key_create_admin_api_keys_post",
+    "requestBody": {
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_api_key_create_admin_api_keys_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/api-keys/{kid}/revoke": {
+   "post": {
+    "summary": "Api Key Revoke",
+    "operationId": "api_key_revoke_admin_api_keys__kid__revoke_post",
+    "parameters": [
+     {
+      "name": "kid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Kid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/taxonomies/{tax}": {
+   "post": {
+    "summary": "Term Add",
+    "operationId": "term_add_admin_taxonomies__tax__post",
+    "parameters": [
+     {
+      "name": "tax",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Tax"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_term_add_admin_taxonomies__tax__post"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/countries": {
+   "post": {
+    "summary": "Country Add",
+    "operationId": "country_add_admin_countries_post",
+    "requestBody": {
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_country_add_admin_countries_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/import": {
+   "post": {
+    "summary": "Import Upload",
+    "description": "Batch import of a recognised legacy workbook (read-only, idempotent). Runs with the owner role, audited.",
+    "operationId": "import_upload_admin_import_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_import_upload_admin_import_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/feed/approved-products": {
+   "get": {
+    "tags": [
+     "v1"
+    ],
+    "summary": "Approved-products feed (recommendation-engine contract)",
+    "operationId": "approved_feed_api_v1_feed_approved_products_get",
+    "parameters": [
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Country"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Feed"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/products": {
+   "get": {
+    "tags": [
+     "v1"
+    ],
+    "summary": "Search products (internal roles see all states; external viewers see published only)",
+    "operationId": "products_api_v1_products_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/products/{pid}": {
+   "get": {
+    "tags": [
+     "v1"
+    ],
+    "summary": "Product",
+    "operationId": "product_api_v1_products__pid__get",
+    "parameters": [
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Pid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/institutions": {
+   "get": {
+    "tags": [
+     "v1"
+    ],
+    "summary": "Institutions",
+    "operationId": "institutions_api_v1_institutions_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/match": {
+   "post": {
+    "tags": [
+     "v1"
+    ],
+    "summary": "Stateless match (advisor/admin). Nothing is stored; use the web workspace for consented, saved runs.",
+    "operationId": "match_api_v1_match_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MatchRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/candidates": {
+   "get": {
+    "tags": [
+     "v1"
+    ],
+    "summary": "Candidates",
+    "operationId": "candidates_api_v1_candidates_get",
+    "parameters": [
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "open",
+       "title": "Status"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/me": {
+   "get": {
+    "tags": [
+     "v1"
+    ],
+    "summary": "Me",
+    "operationId": "me_api_v1_me_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "ApprovedProduct": {
+    "properties": {
+     "product_id": {
+      "type": "string",
+      "title": "Product Id",
+      "description": "Stable product ID (PRD-nnnnnn). Never reused."
+     },
+     "institution_id": {
+      "type": "string",
+      "title": "Institution Id"
+     },
+     "institution_name": {
+      "type": "string",
+      "title": "Institution Name"
+     },
+     "institution_type": {
+      "type": "string",
+      "title": "Institution Type"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "instrument_class": {
+      "type": "string",
+      "title": "Instrument Class"
+     },
+     "instrument_type": {
+      "type": "string",
+      "title": "Instrument Type"
+     },
+     "access_route": {
+      "type": "string",
+      "title": "Access Route"
+     },
+     "countries": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Countries"
+     },
+     "purposes": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Purposes"
+     },
+     "sectors": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Sectors"
+     },
+     "stages": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Stages"
+     },
+     "target_groups": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Target Groups"
+     },
+     "ticket_min": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ticket Min"
+     },
+     "ticket_max": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ticket Max"
+     },
+     "ticket_currency": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ticket Currency"
+     },
+     "availability_status": {
+      "type": "string",
+      "title": "Availability Status"
+     },
+     "application_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Application Url"
+     },
+     "official_source_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Official Source Url"
+     },
+     "last_verified_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Verified At"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "rules": {
+      "items": {
+       "$ref": "#/components/schemas/Rule"
+      },
+      "type": "array",
+      "title": "Rules",
+      "description": "Approved rules only"
+     },
+     "documents": {
+      "items": {
+       "$ref": "#/components/schemas/DocumentRequirement"
+      },
+      "type": "array",
+      "title": "Documents"
+     },
+     "calls": {
+      "items": {
+       "$ref": "#/components/schemas/Call"
+      },
+      "type": "array",
+      "title": "Calls"
+     }
+    },
+    "type": "object",
+    "required": [
+     "product_id",
+     "institution_id",
+     "institution_name",
+     "institution_type",
+     "name",
+     "instrument_class",
+     "instrument_type",
+     "access_route",
+     "countries",
+     "purposes",
+     "sectors",
+     "stages",
+     "target_groups",
+     "availability_status",
+     "version",
+     "rules",
+     "documents",
+     "calls"
+    ],
+    "title": "ApprovedProduct"
+   },
+   "Body_api_key_create_admin_api_keys_post": {
+    "properties": {
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "role": {
+      "type": "string",
+      "title": "Role",
+      "default": "external_viewer"
+     }
+    },
+    "type": "object",
+    "required": [
+     "label"
+    ],
+    "title": "Body_api_key_create_admin_api_keys_post"
+   },
+   "Body_country_add_admin_countries_post": {
+    "properties": {
+     "iso2": {
+      "type": "string",
+      "title": "Iso2"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "currency": {
+      "type": "string",
+      "title": "Currency",
+      "default": ""
+     },
+     "region": {
+      "type": "string",
+      "title": "Region",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "iso2",
+     "name"
+    ],
+    "title": "Body_country_add_admin_countries_post"
+   },
+   "Body_import_upload_admin_import_post": {
+    "properties": {
+     "file": {
+      "type": "string",
+      "format": "binary",
+      "title": "File"
+     }
+    },
+    "type": "object",
+    "required": [
+     "file"
+    ],
+    "title": "Body_import_upload_admin_import_post"
+   },
+   "Body_login_login_post": {
+    "properties": {
+     "email": {
+      "type": "string",
+      "title": "Email"
+     },
+     "password": {
+      "type": "string",
+      "title": "Password"
+     },
+     "next": {
+      "type": "string",
+      "title": "Next",
+      "default": "/"
+     }
+    },
+    "type": "object",
+    "required": [
+     "email",
+     "password"
+    ],
+    "title": "Body_login_login_post"
+   },
+   "Body_match_override_match_runs__rid__override_post": {
+    "properties": {
+     "product_id": {
+      "type": "string",
+      "title": "Product Id"
+     },
+     "action": {
+      "type": "string",
+      "title": "Action"
+     },
+     "rationale": {
+      "type": "string",
+      "title": "Rationale"
+     }
+    },
+    "type": "object",
+    "required": [
+     "product_id",
+     "action",
+     "rationale"
+    ],
+    "title": "Body_match_override_match_runs__rid__override_post"
+   },
+   "Body_match_rerun_match_profiles__sid__run_post": {
+    "properties": {
+     "scope": {
+      "type": "string",
+      "title": "Scope",
+      "default": "published_only"
+     }
+    },
+    "type": "object",
+    "title": "Body_match_rerun_match_profiles__sid__run_post"
+   },
+   "Body_record_publish_records__etype___eid__publish_post": {
+    "properties": {
+     "rationale": {
+      "type": "string",
+      "title": "Rationale"
+     }
+    },
+    "type": "object",
+    "required": [
+     "rationale"
+    ],
+    "title": "Body_record_publish_records__etype___eid__publish_post"
+   },
+   "Body_record_state_records__etype___eid__state_post": {
+    "properties": {
+     "state": {
+      "type": "string",
+      "title": "State"
+     },
+     "rationale": {
+      "type": "string",
+      "title": "Rationale"
+     }
+    },
+    "type": "object",
+    "required": [
+     "state",
+     "rationale"
+    ],
+    "title": "Body_record_state_records__etype___eid__state_post"
+   },
+   "Body_record_verify_records__etype___eid__verify_post": {
+    "properties": {
+     "evidence_url": {
+      "type": "string",
+      "title": "Evidence Url"
+     },
+     "excerpt": {
+      "type": "string",
+      "title": "Excerpt"
+     },
+     "source_type": {
+      "type": "string",
+      "title": "Source Type",
+      "default": "official_page"
+     },
+     "availability": {
+      "type": "string",
+      "title": "Availability",
+      "default": ""
+     },
+     "note": {
+      "type": "string",
+      "title": "Note",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "evidence_url",
+     "excerpt"
+    ],
+    "title": "Body_record_verify_records__etype___eid__verify_post"
+   },
+   "Body_rule_action_rules__rid___action__post": {
+    "properties": {
+     "rationale": {
+      "type": "string",
+      "title": "Rationale"
+     },
+     "basis": {
+      "type": "string",
+      "title": "Basis",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "rationale"
+    ],
+    "title": "Body_rule_action_rules__rid___action__post"
+   },
+   "Body_save_view_explore_save_view_post": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "query": {
+      "type": "string",
+      "title": "Query",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "title": "Body_save_view_explore_save_view_post"
+   },
+   "Body_term_add_admin_taxonomies__tax__post": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "parent": {
+      "type": "string",
+      "title": "Parent",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "label"
+    ],
+    "title": "Body_term_add_admin_taxonomies__tax__post"
+   },
+   "Body_user_create_admin_users_post": {
+    "properties": {
+     "email": {
+      "type": "string",
+      "title": "Email"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "role": {
+      "type": "string",
+      "title": "Role"
+     },
+     "password": {
+      "type": "string",
+      "title": "Password"
+     }
+    },
+    "type": "object",
+    "required": [
+     "email",
+     "name",
+     "role",
+     "password"
+    ],
+    "title": "Body_user_create_admin_users_post"
+   },
+   "Body_user_update_admin_users__uid__update_post": {
+    "properties": {
+     "role": {
+      "type": "string",
+      "title": "Role"
+     },
+     "active": {
+      "type": "string",
+      "title": "Active",
+      "default": "on"
+     }
+    },
+    "type": "object",
+    "required": [
+     "role"
+    ],
+    "title": "Body_user_update_admin_users__uid__update_post"
+   },
+   "Call": {
+    "properties": {
+     "call_id": {
+      "type": "string",
+      "title": "Call Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "opens_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Opens At"
+     },
+     "closes_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Closes At"
+     },
+     "application_status": {
+      "type": "string",
+      "title": "Application Status"
+     },
+     "official_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Official Url"
+     },
+     "last_verified_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Verified At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "call_id",
+     "name",
+     "application_status"
+    ],
+    "title": "Call"
+   },
+   "DocumentRequirement": {
+    "properties": {
+     "document_code": {
+      "type": "string",
+      "title": "Document Code"
+     },
+     "stage": {
+      "type": "string",
+      "enum": [
+       "application",
+       "due_diligence",
+       "stage_triggered",
+       "not_stated"
+      ],
+      "title": "Stage"
+     },
+     "requirement_basis": {
+      "type": "string",
+      "title": "Requirement Basis"
+     },
+     "mandatory": {
+      "type": "boolean",
+      "title": "Mandatory"
+     }
+    },
+    "type": "object",
+    "required": [
+     "document_code",
+     "stage",
+     "requirement_basis",
+     "mandatory"
+    ],
+    "title": "DocumentRequirement"
+   },
+   "Feed": {
+    "properties": {
+     "schema_version": {
+      "type": "string",
+      "const": "a2f.approved_products.v1",
+      "title": "Schema Version",
+      "default": "a2f.approved_products.v1"
+     },
+     "generated_at": {
+      "type": "string",
+      "title": "Generated At"
+     },
+     "rules_fingerprint": {
+      "type": "string",
+      "title": "Rules Fingerprint"
+     },
+     "count": {
+      "type": "integer",
+      "title": "Count"
+     },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/ApprovedProduct"
+      },
+      "type": "array",
+      "title": "Items"
+     }
+    },
+    "type": "object",
+    "required": [
+     "generated_at",
+     "rules_fingerprint",
+     "count",
+     "items"
+    ],
+    "title": "Feed"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "MatchRequest": {
+    "properties": {
+     "profile": {
+      "type": "object",
+      "title": "Profile",
+      "description": "SME attributes keyed by sme_attribute code. Not stored by this endpoint."
+     },
+     "documents_held": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Documents Held",
+      "default": []
+     },
+     "scope": {
+      "type": "string",
+      "enum": [
+       "published_only",
+       "include_unverified"
+      ],
+      "title": "Scope",
+      "default": "published_only"
+     }
+    },
+    "type": "object",
+    "required": [
+     "profile"
+    ],
+    "title": "MatchRequest"
+   },
+   "Rule": {
+    "properties": {
+     "rule_id": {
+      "type": "string",
+      "title": "Rule Id"
+     },
+     "attribute": {
+      "type": "string",
+      "title": "Attribute"
+     },
+     "operator": {
+      "type": "string",
+      "title": "Operator"
+     },
+     "value": {
+      "title": "Value"
+     },
+     "currency": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Currency"
+     },
+     "applies_if": {
+      "anyOf": [
+       {
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Applies If"
+     },
+     "rule_kind": {
+      "type": "string",
+      "enum": [
+       "hard",
+       "soft"
+      ],
+      "title": "Rule Kind"
+     },
+     "basis": {
+      "type": "string",
+      "enum": [
+       "published",
+       "interpreted",
+       "assumed"
+      ],
+      "title": "Basis"
+     },
+     "criterion_text": {
+      "type": "string",
+      "title": "Criterion Text"
+     },
+     "rule_version": {
+      "type": "integer",
+      "title": "Rule Version"
+     }
+    },
+    "type": "object",
+    "required": [
+     "rule_id",
+     "attribute",
+     "operator",
+     "rule_kind",
+     "basis",
+     "criterion_text",
+     "rule_version"
+    ],
+    "title": "Rule"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   }
+  }
+ }
+}

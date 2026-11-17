@@ -1,0 +1,281 @@
+# Controlled vocabularies. Loaded by `python -m a2f.cli seed-reference` (idempotent upsert).
+# Adding a term here is configuration, not a schema change.
+taxonomies:
+  institution_type:
+    label: Institution type
+    terms:
+      commercial_bank: Commercial bank
+      bank_unspecified: Bank / deposit-taking institution (licence category to verify)
+      rural_community_bank: Rural / community bank
+      savings_and_loans: Savings and loans company
+      microfinance_bank: Microfinance bank (deposit-taking)
+      mfi_non_deposit: Microfinance institution (non-deposit)
+      sacco: SACCO
+      cooperative: Cooperative / producer organisation
+      digital_lender: Digital / fintech lender
+      fintech_platform: Fintech platform (non-lending)
+      asset_financier: Asset financier / PAYGo
+      leasing_company: Leasing company
+      trade_finance_provider: Trade finance provider
+      factoring_provider: Factoring / invoice finance provider
+      government_fund: Government fund / public agency
+      state_development_finance: State development finance institution
+      development_finance_institution: Development finance institution (DFI)
+      guarantee_scheme: Guarantee scheme / provider
+      foundation_grantmaker: Foundation grant-maker
+      donor_programme: Donor / bilateral programme
+      challenge_fund_manager: Challenge fund manager
+      accelerator_incubator: Accelerator / incubator
+      impact_investor: Impact investor
+      venture_capital: Venture capital fund
+      private_equity: Private equity fund
+      private_credit_fund: Private credit / SME debt fund
+      blended_finance_facility: Blended finance facility
+      climate_catalytic_facility: Climate / catalytic facility
+      crowdfunding_platform: Crowdfunding / diaspora platform
+      intermediary_network: Intermediary / partner network
+      other: Other
+  instrument_class:
+    label: Instrument class
+    terms:
+      debt: Debt
+      equity: Equity
+      grant: Grant
+      guarantee: Guarantee
+      hybrid: Hybrid / mixed
+      non_financial: Non-financial support (with finance access)
+  instrument_type:
+    label: Instrument type
+    terms:
+      term_loan: {label: Term loan, parent: debt}
+      working_capital_loan: {label: Working capital loan, parent: debt}
+      overdraft: {label: Overdraft, parent: debt}
+      group_loan: {label: Group / solidarity loan, parent: debt}
+      microloan: {label: Microloan, parent: debt}
+      digital_credit: {label: Digital short-term credit, parent: debt}
+      asset_finance: {label: Asset finance, parent: debt}
+      lease: {label: Lease, parent: debt}
+      invoice_finance: {label: Invoice / receivables finance, parent: debt}
+      lpo_finance: {label: LPO / contract finance, parent: debt}
+      trade_finance: {label: Trade finance, parent: debt}
+      input_finance: {label: Input finance, parent: debt}
+      revenue_based_finance: {label: Revenue-based finance, parent: debt}
+      concessional_loan: {label: Concessional / patient debt, parent: debt}
+      sme_loan_mixed: {label: SME loan (working capital and fixed capital), parent: debt}
+      convertible: {label: Convertible note / SAFE, parent: hybrid}
+      quasi_equity: {label: Quasi-equity / mezzanine, parent: hybrid}
+      tailored_mixed: {label: Tailored mix of instruments, parent: hybrid}
+      venture_equity: {label: Venture equity, parent: equity}
+      impact_equity: {label: Patient / impact equity, parent: equity}
+      seed_grant: {label: Seed grant, parent: grant}
+      matching_grant: {label: Matching grant, parent: grant}
+      performance_grant: {label: Performance / milestone-based grant, parent: grant}
+      challenge_fund_grant: {label: Challenge fund grant, parent: grant}
+      credit_guarantee: {label: Partial credit guarantee, parent: guarantee}
+      incubation_acceleration: {label: Incubation / acceleration with finance access, parent: non_financial}
+  access_route:
+    label: Access route
+    terms:
+      direct: Direct application to provider
+      intermediary: Through participating lenders / intermediaries
+      partner_network: Through programme delivery partners
+      digital: Digital channel (app / USSD)
+      programme_cohort: Cohort or call-based programme
+  purpose:
+    label: Purpose of funds
+    multi_valued: true
+    terms:
+      working_capital: Working capital
+      asset_purchase: Assets / equipment
+      inventory: Inventory
+      agricultural_inputs: Agricultural inputs
+      startup_capital: Start-up capital
+      growth_expansion: Growth / expansion
+      lpo_invoice_contract: LPO / invoice / contract
+      project_innovation: Project / innovation
+      green_investment: Green investment
+      other: Other
+  sector:
+    label: Sector
+    multi_valued: true
+    terms:
+      general: General / multi-sector
+      agriculture_agribusiness: Agriculture / agribusiness
+      manufacturing_value_addition: Manufacturing / value addition
+      climate_energy_water_waste: Climate / energy / water / waste / forestry
+      creative_industries: Creative industries
+      blue_economy: Blue economy
+      technology_digital: Technology / digital
+      education: Education
+      health: Health
+      trade_retail: Trade / retail
+      services: Services
+      tourism_hospitality: Tourism / hospitality
+      other: Other
+  stage:
+    label: Business stage
+    multi_valued: true
+    terms:
+      idea: Idea
+      prototype: Prototype / proof of concept
+      startup: Start-up (pre-revenue or first revenue)
+      early_revenue: Early revenue
+      operating_small: Operating micro / small business
+      growth: Growth SME
+      established_medium: Established / medium enterprise
+  target_group:
+    label: Target group
+    multi_valued: true
+    terms:
+      women: Women-owned / women-led
+      youth: Youth
+      persons_with_disabilities: Persons with disabilities
+      refugees_host_communities: Refugees / host communities
+      groups: Registered groups / cooperatives
+      diaspora_linked: Diaspora-linked entrepreneurs
+      low_income_markets: Serves low-income / underserved customers
+      climate_innovators: Climate innovators
+      creatives: Creative-sector businesses
+      base_of_pyramid: Base-of-pyramid individuals
+  application_channel:
+    label: Application channel
+    multi_valued: true
+    terms:
+      online_portal: Online portal / form
+      branch: Branch / office
+      agent: Agent
+      mobile_ussd: Mobile / USSD
+      mobile_app: Mobile app
+      email_pitch: Email / pitch submission
+      partner_institution: Partner institution
+      county_office: County / constituency office
+      field_officer: Field / loan officer
+  location_tag:
+    label: Sub-national location
+    multi_valued: true
+    terms:
+      KE-BLUE-ECONOMY-COUNTIES: "Kenya: AECF blue-economy focus counties (Indian Ocean and Lake Victoria corridors)"
+      KE-KAKUMA-KALOBEYEI: "Kenya: Kakuma–Kalobeyei, Turkana County"
+      KE-OTHER: "Kenya: other location"
+  legal_form:
+    label: Legal form
+    terms:
+      unregistered: Unregistered / informal
+      sole_proprietorship: Sole proprietorship (registered business name)
+      partnership: Partnership
+      limited_company: Limited company
+      cooperative: Cooperative
+      registered_group: Registered self-help group
+      other_for_profit: Other for-profit
+      non_profit: Non-profit / NGO
+  group_type:
+    label: Group type
+    terms:
+      not_applicable: Not applicable
+      women_group: Women group
+      youth_group: Youth group
+      pwd_group: Persons-with-disabilities group
+      mixed_group: Mixed group
+  evidence_strength:
+    label: Evidence strength (legacy label crosswalk)
+    terms:
+      published_exact: Core eligibility/documents expressly listed by official source
+      programme_exact_partner_docs: Programme criteria official; delivery partner controls documents
+      eligibility_published_dd_typical: Eligibility official; later-stage documents are a prudent list
+      call_terms_exact_dd_confirm: Call term sheet supplies core rules; diligence can add items
+      criteria_published_status_verify: Criteria published; current status must be verified
+      unknown: Not assessed
+  document_type:
+    label: Document type
+    terms:
+      grp_application_profile: {label: "Application / profile (complete funder's own form)"}
+      grp_id_kyc: {label: ID / KYC}
+      grp_registration: {label: Registration}
+      grp_ownership: {label: Ownership / company register}
+      grp_tax_permits: {label: Tax / permits}
+      grp_financial_statements: {label: Financial statements}
+      grp_bank_statements: {label: Bank / mobile-money statements}
+      grp_business_plan_pitch: {label: Business plan / pitch}
+      grp_budget_use_of_funds: {label: Budget / use of funds}
+      grp_contracts_traction: {label: Contracts / traction}
+      grp_security_match: {label: Security / match}
+      grp_impact_esg: {label: Impact / ESG}
+      id_government: {label: Government ID / passport, parent: grp_id_kyc}
+      photos_site_maps: {label: Passport photos, business/security photos and location maps, parent: grp_id_kyc}
+      business_registration_cert: {label: Business registration certificate, parent: grp_registration}
+      group_registration_cert: {label: Valid group registration certificate, parent: grp_registration}
+      group_minutes_contributions: {label: Signed group minutes and contribution records, parent: grp_registration}
+      incorporation_company_register: {label: Certificate of incorporation and current company register extract (KE CR12), parent: grp_ownership}
+      cap_table: {label: Cap table / shareholding schedule, parent: grp_ownership}
+      tax_identity_cert: {label: Tax identity certificate (KE KRA PIN), parent: grp_tax_permits}
+      tax_compliance_cert: {label: Valid tax-compliance certificate, parent: grp_tax_permits}
+      business_permit_licences: {label: Current business permit / sector licences, parent: grp_tax_permits}
+      environmental_technical_certs: {label: Environmental / technical certificates, parent: grp_tax_permits}
+      management_accounts: {label: Current management accounts, parent: grp_financial_statements}
+      financial_statements_1y: {label: At least one annual financial statement, parent: grp_financial_statements}
+      financial_statements_2y: {label: Two years audited financials or management accounts, parent: grp_financial_statements}
+      audited_financials_2y: {label: Two years audited financial statements, parent: grp_financial_statements}
+      audited_financials_3y: {label: Three years audited financial statements, parent: grp_financial_statements}
+      sales_records_6m: {label: Six months sales records / receipts, parent: grp_financial_statements}
+      bank_statements_6m: {label: Latest 6 months certified bank or mobile-money statements, parent: grp_bank_statements}
+      bank_statements_24m: {label: At least 2 years bank or mobile-money statements, parent: grp_bank_statements}
+      other_loan_statements: {label: Current statements and offer letters for other loans, parent: grp_bank_statements}
+      business_plan: {label: Business plan, parent: grp_business_plan_pitch}
+      financial_projections: {label: Three-to-five-year financial projections, parent: grp_business_plan_pitch}
+      pitch_deck_profile: {label: Pitch deck or prescribed company-profile template, parent: grp_business_plan_pitch}
+      budget_use_of_funds: {label: Detailed budget and use-of-funds, parent: grp_budget_use_of_funds}
+      supplier_quotations: {label: Supplier quotations / pro-forma invoices, parent: grp_budget_use_of_funds}
+      offtaker_contracts: {label: Buyer / off-taker / customer contracts, parent: grp_contracts_traction}
+      lpo_invoices: {label: LPOs, invoices or signed contracts, parent: grp_contracts_traction}
+      team_cvs_finance_capacity: {label: Team CVs and evidence of finance/accounting capacity, parent: grp_contracts_traction}
+      collateral_documents: {label: Collateral / security documents with adequate cover, parent: grp_security_match}
+      guarantors: {label: Guarantors or surety available, parent: grp_security_match}
+      insurance_cover: {label: Insurance history / current cover, parent: grp_security_match}
+      matching_funds_evidence: {label: Evidence of matching funds, parent: grp_security_match}
+      receipts_donor_remittance: {label: Receipts and donor-remittance evidence, parent: grp_security_match}
+      impact_esg_metrics: {label: Impact / ESG metrics and beneficiary data, parent: grp_impact_esg}
+
+countries:
+  - {iso2: KE, name: Kenya, region: East Africa, currency: KES, in_scope: true}
+  - {iso2: GH, name: Ghana, region: West Africa, currency: GHS, in_scope: true}
+  - {iso2: UG, name: Uganda, region: East Africa, currency: UGX, in_scope: true}
+  - {iso2: TZ, name: Tanzania, region: East Africa, currency: TZS, in_scope: false}
+  - {iso2: RW, name: Rwanda, region: East Africa, currency: RWF, in_scope: true}
+  - {iso2: NG, name: Nigeria, region: West Africa, currency: NGN, in_scope: true}
+  - {iso2: ZA, name: South Africa, region: Southern Africa, currency: ZAR, in_scope: true}
+  - {iso2: ET, name: Ethiopia, region: East Africa, currency: ETB, in_scope: false}
+
+# SME attributes that rules and the match form can reference. v0_section maps to the six V0 domains.
+sme_attributes:
+  - {code: country, label: Country of operation, data_type: enum, unit: ISO2, v0_section: A}
+  - {code: location_tag, label: Sub-national location, data_type: enum, taxonomy: location_tag, v0_section: C}
+  - {code: legal_form, label: Legal form, data_type: enum, taxonomy: legal_form, v0_section: D}
+  - {code: years_operating, label: Years in operation, data_type: number, unit: years, v0_section: D}
+  - {code: annual_turnover, label: Annual turnover, data_type: money, v0_section: C}
+  - {code: turnover_meets_usd_100k, label: Annual revenue at least US$100,000 equivalent (self-declared), data_type: boolean, v0_section: C}
+  - {code: employees, label: Number of employees, data_type: number, v0_section: C}
+  - {code: marginalised_staff_pct, label: Share of employees from marginalised groups, data_type: percent, v0_section: E}
+  - {code: local_ownership_pct, label: Local (national) ownership, data_type: percent, v0_section: E}
+  - {code: women_ownership_pct, label: Women ownership, data_type: percent, v0_section: E}
+  - {code: women_owned_or_led, label: Women-owned or women-led, data_type: boolean, v0_section: E}
+  - {code: founder_age, label: Lead founder age, data_type: number, unit: years, sensitivity: personal, v0_section: E}
+  - {code: founder_african, label: Lead founder is African national, data_type: boolean, sensitivity: personal, v0_section: E}
+  - {code: group_type, label: Group type, data_type: enum, taxonomy: group_type, v0_section: E}
+  - {code: group_members, label: Number of group members, data_type: number, v0_section: E}
+  - {code: group_composition_met, label: Group membership and leadership threshold met, data_type: boolean, v0_section: E}
+  - {code: group_registered_months, label: Months since group registration, data_type: number, v0_section: D}
+  - {code: sector, label: Primary sector, data_type: enum, taxonomy: sector, v0_section: B}
+  - {code: stage, label: Business stage, data_type: enum, taxonomy: stage, v0_section: C}
+  - {code: funding_amount, label: Funding required, data_type: money, v0_section: C}
+  - {code: purpose, label: Primary use of funds, data_type: enum, taxonomy: purpose, v0_section: B}
+  - {code: instruments_acceptable, label: Instruments the SME will consider, data_type: multi_enum, taxonomy: instrument_class, v0_section: B}
+  - {code: has_prototype, label: Has at least a developed prototype, data_type: boolean, v0_section: D}
+  - {code: proof_of_concept_revenue, label: Proof of concept and first revenue, data_type: boolean, v0_section: D}
+  - {code: diaspora_donor, label: Qualifying diaspora donor available, data_type: boolean, v0_section: E}
+  - {code: matching_funds, label: Matching funds available or in advanced discussion, data_type: boolean, v0_section: D}
+  - {code: impact_case, label: Measurable social, climate or development impact, data_type: boolean, v0_section: D}
+  - {code: offtaker, label: Established buyer / off-taker relationship, data_type: boolean, v0_section: D}
+  - {code: bank_account, label: Active business bank or mobile-money account, data_type: boolean, v0_section: D}
+  - {code: credit_ok, label: Acceptable credit history / no unresolved default, data_type: boolean, v0_section: D}
+  - {code: collateral_available, label: Collateral or security available, data_type: boolean, v0_section: D}
+  - {code: venture_scale, label: Venture-scale growth ambition, data_type: boolean, v0_section: C}

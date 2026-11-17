@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}Institutions{% endblock %}
+{% block content %}
+<h1>Institution directory</h1>
+<p class="sub">Canonical institutions. One institution can offer many products and calls, in several countries.</p>
+<form class="card filters" method="get">
+  <div class="wide"><label for="q">Name</label><input id="q" type="text" name="q" value="{{ q }}"></div>
+  <div><label for="type">Type</label><select id="type" name="type"><option value="">Any</option>{% for t in types %}<option value="{{ t.code }}" {% if itype == t.code %}selected{% endif %}>{{ t.label }}</option>{% endfor %}</select></div>
+  <div><label for="country">Country</label><select id="country" name="country"><option value="">Any</option>{% for c in countries %}<option value="{{ c.iso2 }}" {% if country == c.iso2 %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+  <div><button class="btn">Filter</button></div>
+</form>
+<div class="card table-wrap" style="padding:0"><table>
+<tr><th>Institution</th><th>Type</th><th class="right">Products</th><th class="right">Calls</th><th>Product countries</th><th>Status</th></tr>
+{% for i in rows %}<tr><td><a href="/institutions/{{ i.institution_id }}"><strong>{{ i.display_name }}</strong></a>{% if i.is_demo %} <span class="badge b-demo">DEMO</span>{% endif %}<div class="small muted">{{ i.institution_id }}</div></td>
+<td>{{ i.institution_type|replace('_',' ') }}</td><td class="right">{{ i.products }}</td><td class="right">{{ i.calls }}</td><td>{{ (i.countries or [])|join(', ') }}</td>
+<td>{{ i.verification_status|badge }} {{ i.publication_state|badge }}</td></tr>{% else %}<tr><td colspan="6" class="muted">None.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

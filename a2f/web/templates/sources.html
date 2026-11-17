@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block title %}Sources{% endblock %}
+{% block content %}
+<h1>Sources &amp; crawler management</h1>
+<p class="sub">Approved public sources only. The crawler respects robots.txt, waits between requests per domain, retries with backoff and never logs in or solves CAPTCHAs. A failing source is an exception to investigate, not evidence that an opportunity closed.</p>
+<div class="layout-side"><div class="card table-wrap" style="padding:0"><table>
+<tr><th>Source</th><th>Class / connector</th><th>Cadence</th><th>Health</th><th>Last success</th><th>Runs</th></tr>
+{% for s in rows %}<tr><td><a href="/sources/{{ s.source_id }}">{{ s.name }}</a><div class="small muted mono">{{ s.domain }}</div>{% if s.institution %}<div class="small">{{ s.institution }}</div>{% endif %}</td>
+<td class="small">{{ s.source_class|replace('_',' ') }}<br>{{ s.connector_type }}</td><td class="small">{{ (s.cadence_minutes ~ ' min') if s.cadence_minutes else '—' }}</td>
+<td>{{ s.health|badge }} {% if s.active %}<span class="badge b-ok">active</span>{% elif s.approved_at %}<span class="badge b-muted">inactive</span>{% else %}<span class="badge b-warn">not approved</span>{% endif %}</td>
+<td class="small">{{ s.last_success_at|fdate }}</td><td class="right">{{ s.runs }}</td></tr>{% endfor %}</table></div>
+<aside>{% if can('sources.manage') %}<div class="card"><h2 style="margin-top:0">Add a source</h2>
+<form method="post" action="/sources"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Name</label><input type="text" name="name" required><label>URL</label><input type="url" name="url" required>
+<label>Institution (optional)</label><select name="institution_id"><option value="">—</option>{% for i in institutions %}<option value="{{ i.institution_id }}">{{ i.display_name }}</option>{% endfor %}</select>
+<label>Source class</label><select name="source_class"><option value="official">Official funder page</option><option value="aggregator">Aggregator (leads only)</option><option value="news">News</option></select>
+<label>Connector</label><select name="connector_type"><option value="html_listing">HTML listing page</option><option value="html_page">Single HTML page (watch for changes)</option><option value="rss">RSS / Atom feed</option><option value="api">JSON API</option></select>
+<label>Parser configuration (JSON)</label><textarea name="parser_config" class="mono">{"item_selector": ".opportunity", "fields": {"title": "h3", "url": "h3 a@href", "closes_at_text": ".deadline", "amount_text": ".amount", "status_text": ".status"}, "min_items": 1}</textarea>
+<label>Cadence (minutes)</label><input type="number" name="cadence_minutes" value="1440" min="15"><label>Min seconds between requests to this domain</label><input type="number" name="min_interval_seconds" value="10" min="1">
+<label>Country tags (comma separated ISO2)</label><input type="text" name="country_tags" placeholder="KE,UG">
+<label>Site terms / robots review note</label><input type="text" name="terms_note">
+<p><button class="btn">Add (inactive until approved)</button></p></form></div>{% endif %}
+<div class="card"><h2 style="margin-top:0">Recent jobs</h2>{% for j in jobs %}<div class="small">{{ j.job_type }} · {{ j.status|badge }} · attempts {{ j.attempts }}/{{ j.max_attempts }} · {{ j.created_at|fdate }}{% if j.last_error %}<div class="muted">{{ j.last_error[:120] }}</div>{% endif %}</div>{% else %}<p class="small muted">No jobs yet. Start the worker: <span class="mono">python -m a2f.cli worker</span></p>{% endfor %}</div></aside></div>
+{% endblock %}

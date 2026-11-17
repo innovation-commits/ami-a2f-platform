@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% block title %}Match results{% endblock %}
+{% block content %}
+<p class="small"><a href="/match">← SME matching</a></p>
+<h1>Match results: {{ run.label }}</h1>
+<p class="sub">Run {{ run.match_run_id }} · {{ run.run_at|fdate }} · engine {{ run.engine_version }} · rules fingerprint <span class="mono">{{ run.rules_fingerprint }}</span> · scope: {{ run.catalogue_scope|replace('_',' ') }} · {{ res.candidates_considered }} products considered</p>
+{% if run.stale %}<div class="notice"><strong>Stale:</strong> {{ run.stale_reason }}. Re-run before sharing.</div>{% endif %}
+<div class="notice small">Outcomes describe product fit against recorded rules. They are not a prediction or promise that the funder will approve financing. Always apply through the official route shown.</div>
+<div class="grid g4" style="grid-template-columns:repeat(5,minmax(0,1fr))">{% for o, items in groups.items() %}<div class="card kpi"><div class="n o-{{ o }}">{{ items|length }}</div><div class="l">{{ OUTCOME_LABEL[o] }}</div></div>{% endfor %}</div>
+{% for o, items in groups.items() %}{% if items %}
+<h2 class="o-{{ o }}">{{ OUTCOME_LABEL[o] }} ({{ items|length }})</h2>
+{% for r in items %}
+<details class="card" {% if o in ('eligible_ready','eligible_docs_missing') %}open{% endif %}>
+<summary><span class="outcome o-{{ r.outcome }}">{{ r.outcome_label }}</span> · <strong>{{ r.product_name }}</strong> · {{ r.institution_name }}
+  {% if r.is_demo %}<span class="badge b-demo">DEMO</span>{% endif %}{% if r.score is not none %} · suitability {{ r.score|int }}/100{% endif %}
+  {% if r.product_id in overrides %} · <span class="badge b-info">{{ overrides[r.product_id].action }}</span>{% endif %}</summary>
+<div class="grid g2" style="margin-top:10px"><div>
+  <dl class="kv small">
+    <dt>Official route</dt><dd>{% if r.official_url %}<a href="{{ r.official_url }}" target="_blank" rel="noopener noreferrer">{{ r.official_url }}</a>{% endif %} {{ r.application_route or '' }}</dd>
+    <dt>Availability</dt><dd>{{ r.availability.state|replace('_',' ') }} (product: {{ r.availability.product_status }}){% if r.availability.closes_at %} · closes {{ r.availability.closes_at }}{% endif %}</dd>
+    <dt>Last verified</dt><dd>{{ r.last_verified_at or 'never' }}</dd>
+    {% if r.insufficient_evidence %}<dt>Evidence</dt><dd><span class="badge b-warn">Insufficient evidence: no eligibility rules recorded</span></dd>{% endif %}
+  </dl>
+  {% if r.open_questions %}<h3>Open questions</h3><ul class="small">{% for q in r.open_questions %}<li>{{ q }}</li>{% endfor %}</ul>{% endif %}
+  {% if r.documents_missing %}<h3>Missing at application</h3><ul class="small">{% for d in r.documents_missing %}<li>{{ d.label }}</li>{% endfor %}</ul>{% endif %}
+  {% if r.documents_later %}<h3>Prepare for later stages</h3><ul class="small">{% for d in r.documents_later %}<li>{{ d.label }} <span class="muted">({{ d.stage|replace('_',' ') }})</span></li>{% endfor %}</ul>{% endif %}
+  {% for n in r.notes %}<p class="small">{{ n }}</p>{% endfor %}
+</div><div>
+  <h3 style="margin-top:0">Rule-by-rule explanation</h3>
+  <table class="small"><tr><th>Criterion</th><th>Required</th><th>SME</th><th>Result</th></tr>
+  {% for c in r.checks %}<tr><td>{{ c.criterion }}{% if c.next_action %}<div class="muted">→ {{ c.next_action }}</div>{% endif %}</td><td>{% if c.expected is iterable and c.expected is not string %}{{ c.expected|join(", ") }}{% else %}{{ c.expected }}{% endif %}</td>
+    <td>{% if c.observed is mapping %}{{ c.observed.amount|money(c.observed.currency) }}{% elif c.observed is none %}<em>unknown</em>{% elif c.observed is iterable and c.observed is not string %}{{ c.observed|join(", ") }}{% elif c.observed is sameas true %}Yes{% elif c.observed is sameas false %}No{% else %}{{ c.observed }}{% endif %}</td>
+    <td>{% if c.result == 'pass' %}<span class="badge b-ok">pass</span>{% elif c.result == 'fail' and c.authoritative %}<span class="badge b-bad">fails</span>
+      {% elif c.result == 'fail' %}<span class="badge b-warn">possible mismatch</span>{% elif c.result == 'not_applicable' %}<span class="badge b-muted">n/a</span>{% else %}<span class="badge b-warn">unknown</span>{% endif %}
+      {% if c.source_url and c.source_url.startswith('http') %}<a class="small" href="{{ c.source_url }}" target="_blank" rel="noopener noreferrer">source</a>{% endif %}</td></tr>{% endfor %}</table>
+  {% if r.score is not none %}<p class="small muted">Suitability (ordering only): {% for k, v in r.score_breakdown.items() %}{{ k|replace('_',' ') }} {{ v }}{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+  <form method="post" action="/match/runs/{{ run.match_run_id }}/override" class="small"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="product_id" value="{{ r.product_id }}">
+    <select name="action" aria-label="Shortlist action"><option value="pin">Pin to shortlist</option><option value="hide">Hide from shortlist</option></select>
+    <input type="text" name="rationale" placeholder="Rationale (logged)" required minlength="10" aria-label="Rationale"><button class="btn small secondary">Save note</button></form>
+</div></div></details>
+{% endfor %}{% endif %}{% endfor %}
+<details class="card"><summary>Profile used for this run</summary><table class="small">{% for k, v in run.profile_snapshot.attributes.items() %}<tr><td>{{ labels.get(k, k) }}</td><td>{{ v }}</td></tr>{% endfor %}</table>
+<p class="small">Documents held: {{ run.profile_snapshot.documents_held|join(', ') or 'none' }}</p></details>
+{% endblock %}

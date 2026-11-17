@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% block title %}Opportunities{% endblock %}
+{% block content %}
+<h1>Opportunity explorer</h1>
+<p class="sub">One master catalogue across countries and programmes. Status badges show verification and publication separately; “Availability unknown” means nobody has confirmed a current window.</p>
+<form class="card" method="get" action="/explore" hx-get="/explore" hx-target="#results" hx-trigger="change, submit, keyup changed delay:400ms from:#q" hx-push-url="true">
+  <div class="filters">
+    <div class="wide"><label for="q">Search</label><input id="q" type="text" name="q" value="{{ f.q or '' }}" placeholder="Funder, product, keyword"></div>
+    <div><label for="country">Country</label><select id="country" name="country"><option value="">Any</option>{% for c in countries %}<option value="{{ c.iso2 }}" {% if f.country == c.iso2 %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+    {% for key, label in [('instrument_class','Instrument'),('sector','Sector'),('stage','Stage'),('target_group','Target group'),('purpose','Purpose'),('institution_type','Institution type')] %}
+    <div><label for="{{ key }}">{{ label }}</label><select id="{{ key }}" name="{{ key }}"><option value="">Any</option>{% for t in tax[key] %}<option value="{{ t.code }}" {% if f[key] == t.code %}selected{% endif %}>{{ t.label }}</option>{% endfor %}</select></div>
+    {% endfor %}
+    {% if user.role != 'external_viewer' %}
+    <div><label for="verification">Verification</label><select id="verification" name="verification"><option value="">Any</option>{% for v in ['verified','needs_verification','discovered'] %}<option value="{{ v }}" {% if f.verification == v %}selected{% endif %}>{{ LABELS.get(v, v)|capitalize }}</option>{% endfor %}</select></div>
+    <div><label for="availability">Availability</label><select id="availability" name="availability"><option value="">Any</option>{% for v in ['open','rolling','upcoming','closed','presumed_expired','unknown'] %}<option value="{{ v }}" {% if f.availability == v %}selected{% endif %}>{{ LABELS.get(v, v)|capitalize }}</option>{% endfor %}</select></div>
+    {% endif %}
+    <div><label for="amount">Amount needed</label><input id="amount" type="number" name="amount" value="{{ f.amount or '' }}" min="0"></div>
+    <div><label for="currency">Currency</label><input id="currency" type="text" name="currency" value="{{ f.currency or '' }}" maxlength="3" placeholder="KES"></div>
+    <div><label for="deadline_before">Deadline before</label><input id="deadline_before" type="date" name="deadline_before" value="{{ f.deadline_before or '' }}"></div>
+    <div><label for="sort">Sort</label><select id="sort" name="sort">{% for k, l in [('name','Name'),('closing','Closing soonest'),('verified','Recently verified'),('ticket','Largest ticket'),('updated','Recently updated')] %}<option value="{{ k }}" {% if f.sort == k %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  </div>
+  <div style="margin-top:8px" class="small">
+    {% if user.role != 'external_viewer' %}
+    <label style="display:inline;font-weight:400"><input type="checkbox" name="published_only" value="1" {% if f.published_only %}checked{% endif %}> Published &amp; verified only</label> ·
+    <label style="display:inline;font-weight:400"><input type="checkbox" name="include_demo" value="1" {% if f.include_demo %}checked{% endif %}> Include DEMO records</label> ·
+    <label style="display:inline;font-weight:400"><input type="checkbox" name="include_retired" value="1" {% if f.include_retired %}checked{% endif %}> Include retired</label> ·
+    {% endif %}
+    <button class="btn small" type="submit">Apply</button> <a href="/explore">Reset</a>
+    {% if shortlist %} · <a href="/compare">Compare shortlist ({{ shortlist|length }})</a>{% endif %}
+  </div>
+</form>
+<div id="results">{% include "_explore_rows.html" %}</div>
+<details class="card"><summary>Save this view</summary>
+  <form method="post" action="/explore/save-view"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="query" value="{{ request.url.query }}"><label for="vn">View name</label><input id="vn" type="text" name="name" required>
+    <p><button class="btn small">Save</button></p></form>
+  {% if saved %}<p class="small">Saved: {% for n, q in saved.items() %}<a href="/explore?{{ q }}">{{ n }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+</details>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Discovery inbox{% endblock %}
+{% block content %}
+<h1>Discovery review inbox</h1>
+<p class="sub">Everything found by crawlers, research or imports lands here. Nothing is published until a reviewer verifies it against the official source and a different person (publisher) approves it.</p>
+<div class="tabs">{% for s, l in [('open','Open'),('discovered','Discovered'),('triaged','Triaged'),('needs_verification','Needs verification'),('verified','Verified, awaiting approval'),('approved','Approved'),('rejected','Rejected'),('duplicate','Duplicate')] %}
+<a href="/discovery?status={{ s }}" {% if status == s %}aria-current="page"{% endif %}>{{ l }}{% if s in counts %} ({{ counts[s] }}){% endif %}</a>{% endfor %}</div>
+<div class="card table-wrap" style="padding:0"><table>
+<tr><th>Candidate</th><th>Kind</th><th>Origin / source</th><th>Confidence</th><th>Status</th><th>Captured</th></tr>
+{% for c in rows %}<tr><td><a href="/discovery/{{ c.candidate_id }}"><strong>{{ c.extracted.title or c.extracted.display_name or c.extracted.institution or c.candidate_id }}</strong></a>
+  <div class="small muted">{{ c.candidate_id }}{% if c.proposed_changes %} · changes: {{ c.proposed_changes.keys()|list|join(', ') }}{% endif %}</div></td>
+  <td>{{ c.kind|badge }} <span class="small">{{ c.entity_type }}</span></td><td class="small">{{ c.origin }}{% if c.source_name %} · {{ c.source_name }}{% endif %}</td>
+  <td>{{ c.extraction_confidence }}</td><td>{{ c.status|badge }}</td><td class="small nowrap">{{ c.created_at|fdate }}</td></tr>
+{% else %}<tr><td colspan="6" class="muted">Nothing here.</td></tr>{% endfor %}</table></div>
+{% endblock %}

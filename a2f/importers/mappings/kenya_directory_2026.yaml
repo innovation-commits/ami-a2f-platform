@@ -1,0 +1,717 @@
+# Curated crosswalk: Kenya_SME_Funder_Directory_2026.xlsm -> canonical entities.
+# Written by hand from the workbook text; every value keeps a pointer to its source cell.
+# Nothing here is a verified current fact. All records import as verification_status=needs_verification,
+# availability_status=unknown (or closed where the workbook states a past closing date), publication_state=draft.
+# Rules import as review_state=draft. The matching engine therefore never turns them into hard exclusions
+# until a reviewer approves them against a current official source.
+#
+# basis:  published   = the workbook quotes it as an official criterion (Directory col J / Eligibility Rules col B)
+#         interpreted = the legacy workbook formula or our encoding narrows/approximates the published text
+#         assumed     = proxy rule used by the legacy formula with no published basis
+#
+# Splits: rows whose text names distinct sub-products are split; each split is logged in the ledger.
+
+workbook_as_of: "2026-09-22"
+
+institutions:
+  widu:        {name: WIDU.africa, type: crowdfunding_platform, homepage: "https://widu.africa"}
+  developpp:   {name: develoPPP Ventures (BMZ programme), type: donor_programme, homepage: "https://www.developpp.de", review_note: "Programme of the German development ministry; implementing agencies (GIZ/DEG) to be confirmed as the institution of record."}
+  tef:         {name: Tony Elumelu Foundation, type: foundation_grantmaker, homepage: "https://www.tonyelumelufoundation.org", hq_country: NG}
+  mastercard_fdn: {name: Mastercard Foundation, type: foundation_grantmaker, homepage: "https://mastercardfdn.org"}
+  heva:        {name: HEVA Fund, type: private_credit_fund, homepage: "https://www.hevafund.com", hq_country: KE}
+  aecf:        {name: AECF (Africa Enterprise Challenge Fund), type: challenge_fund_manager, homepage: "https://www.aecfafrica.org", hq_country: KE}
+  kcic:        {name: Kenya Climate Innovation Center, type: accelerator_incubator, homepage: "https://www.kenyacic.org", hq_country: KE}
+  kcv:         {name: Kenya Climate Ventures, type: impact_investor, homepage: "https://kcv.co.ke", hq_country: KE}
+  root:        {name: Root Capital, type: private_credit_fund, homepage: "https://rootcapital.org"}
+  grofin:      {name: GroFin, type: private_credit_fund, homepage: "https://www.grofin.com"}
+  kie:         {name: Kenya Industrial Estates, type: state_development_finance, homepage: "https://kenyaindustrialestates.go.ke", hq_country: KE}
+  kdc:         {name: Kenya Development Corporation, type: state_development_finance, homepage: "https://kdc.go.ke", hq_country: KE}
+  yedf:        {name: Youth Enterprise Development Fund, type: government_fund, homepage: "https://www.youthfund.go.ke", hq_country: KE}
+  wef:         {name: Women Enterprise Fund, type: government_fund, homepage: "https://wef.go.ke", hq_country: KE}
+  uwezo:       {name: Uwezo Fund, type: government_fund, homepage: "https://www.uwezo.go.ke", hq_country: KE}
+  hustler:     {name: Hustler Fund (Financial Inclusion Fund), type: government_fund, homepage: "https://www.hustlerfund.go.ke", hq_country: KE}
+  cgs:         {name: Kenya Credit Guarantee Scheme (National Treasury), type: guarantee_scheme, homepage: "https://cgs.treasury.go.ke", hq_country: KE}
+  acumen:      {name: Acumen, type: impact_investor, homepage: "https://acumen.org"}
+  novastar:    {name: Novastar Ventures, type: venture_capital, homepage: "https://www.novastarventures.com"}
+  tlcom:       {name: TLcom Capital, type: venture_capital, homepage: "https://www.tlcomcapital.com"}
+
+# Delivery partners named in Directory!J12 (Jiinue). Not imported as institutions: queued as research leads.
+research_leads:
+  - {name: Grassroots Business Fund, from: "Directory!J12"}
+  - {name: 4G Capital, from: "Directory!J12"}
+  - {name: KNCCI (Kenya National Chamber of Commerce and Industry), from: "Directory!J12"}
+  - {name: GROOTS Kenya, from: "Directory!J12"}
+  - {name: KEPSA (Kenya Private Sector Alliance), from: "Directory!J12"}
+  - {name: Powered by People, from: "Directory!J12"}
+
+# One entry per Directory row (legacy ID = Directory column A). Pathway row = legacy ID + 8.
+rows:
+  1:
+    institution: widu
+    products:
+      - key: widu_grant
+        name: Original WIDU Grant (Kenya)
+        instrument_class: grant
+        instrument_type: matching_grant
+        access_route: digital
+        purposes: [startup_capital, growth_expansion]
+        sectors: [general]
+        stages: [startup, operating_small]
+        target_groups: [diaspora_linked]
+        ticket: {min: null, max: 5000, currency: EUR, basis: "Directory!E9: grant up to €3,000 (round 1), up to €5,000 later rounds"}
+        channels: [online_portal]
+        rules:
+          - {attribute: employees, operator: lte, value: 20, kind: hard, basis: published, text: "Business has no more than 20 employees", cell: "Directory!J9"}
+          - {attribute: founder_age, operator: gte, value: 18, kind: hard, basis: published, text: "Entrepreneur is 18 or older", cell: "Directory!J9"}
+          - {attribute: diaspora_donor, operator: is_true, kind: hard, basis: published, text: "A donor aged 18+ living in the EU-27, Switzerland or Norway registers first and invites the entrepreneur", cell: "Directory!J9"}
+  2:
+    institution: developpp
+    products:
+      - key: developpp_ventures
+        name: develoPPP Ventures (Kenya)
+        instrument_class: grant
+        instrument_type: matching_grant
+        access_route: programme_cohort
+        purposes: [growth_expansion, project_innovation]
+        sectors: [general]
+        stages: [early_revenue, growth]
+        target_groups: []
+        ticket: {min: null, max: 100000, currency: EUR, basis: "Directory!E10: up to €100,000 with at least equal private investment"}
+        channels: [online_portal]
+        rules:
+          - {attribute: proof_of_concept_revenue, operator: is_true, kind: hard, basis: published, text: "Proof of concept and first revenue", cell: "Directory!J10"}
+          - {attribute: matching_funds, operator: is_true, kind: hard, basis: published, text: "Matching private capital at least equal to the grant", cell: "Directory!J10"}
+          - {attribute: impact_case, operator: is_true, kind: hard, basis: published, text: "Significant SDG / development impact", cell: "Directory!J10"}
+          - {attribute: years_operating, operator: gte, value: 1, kind: hard, basis: interpreted, text: "At least one annual financial statement (legacy formula used ≥1 year operating as proxy)", cell: "Funder Pathway!C10"}
+          - {attribute: legal_form, operator: not_in, value: [registered_group, non_profit], kind: hard, basis: interpreted, text: "Profit-oriented private company, registered in Kenya or able to register before contract", cell: "Directory!J10"}
+    calls:
+      - key: developpp_next_call
+        product: developpp_ventures
+        name: develoPPP Ventures call (next round)
+        opens_at: "2026-11-15"
+        status: unknown
+        window_note: "Directory!O10: calls normally open twice yearly for about six weeks; official page stated next call starts 15 Nov 2026 (as read on 22 Sep 2026)."
+  3:
+    institution: tef
+    products:
+      - key: tef_programme
+        name: TEF Entrepreneurship Programme seed capital
+        instrument_class: grant
+        instrument_type: seed_grant
+        access_route: programme_cohort
+        purposes: [startup_capital]
+        sectors: [general]
+        stages: [idea, startup, early_revenue]
+        target_groups: []
+        ticket: {min: null, max: 5000, currency: USD, basis: "Directory!E11: US$5,000 non-refundable seed capital after training and selection"}
+        channels: [online_portal]
+        coverage_extra: [NG, GH, UG, RW, ZA, TZ, ET]
+        coverage_note: "Directory!H11: Africa, including Kenya. Other countries listed are AMI in-scope countries implied by 'Africa'; verify."
+        rules:
+          - {attribute: founder_age, operator: gte, value: 18, kind: hard, basis: published, text: "Founder is 18 or older", cell: "Directory!J11"}
+          - {attribute: founder_african, operator: is_true, kind: hard, basis: published, text: "Founder is African", cell: "Directory!J11"}
+          - {attribute: years_operating, operator: lte, value: 5, kind: hard, basis: interpreted, text: "Existing business generally no older than five years ('programme guidance commonly limits')", cell: "Directory!J11"}
+    calls:
+      - key: tef_2026
+        product: tef_programme
+        name: TEF Entrepreneurship Programme 2026 window
+        closes_at: "2026-03-01"
+        status: closed
+        window_note: "Directory!O11: 2026 window closed 1 Mar 2026; typically annual."
+  4:
+    institution: mastercard_fdn
+    products:
+      - key: jiinue
+        name: Jiinue Growth Program (via delivery partners)
+        instrument_class: hybrid
+        instrument_type: tailored_mixed
+        access_route: partner_network
+        purposes: [working_capital, growth_expansion]
+        sectors: [general]
+        stages: [operating_small, growth]
+        target_groups: [women, youth]
+        ticket: {min: 5000, max: 14000000, currency: KES, basis: "Directory!E12: KES 5,000–KES 14,000,000 across partner products"}
+        channels: [partner_institution]
+        rules:
+          - {attribute: founder_age, operator: between, value: [18, 35], kind: hard, basis: interpreted, text: "Youth focus, generally ages 18–35 (legacy profile used an 18–34 band; conflict logged)", cell: "Directory!I12"}
+  5:
+    institution: heva
+    products:
+      - key: heva_ota_growth
+        name: Ota Growth loan
+        instrument_class: debt
+        instrument_type: sme_loan_mixed
+        access_route: direct
+        purposes: [working_capital, asset_purchase, inventory, lpo_invoice_contract]
+        sectors: [creative_industries]
+        stages: [growth, established_medium]
+        target_groups: [creatives]
+        ticket: {min: 5000000, max: 20000000, currency: KES, basis: "Directory!E13: KES 5,000,000–KES 20,000,000; published interest 9%"}
+        pricing: "Published interest rate 9% (Directory!E13)"
+        channels: [online_portal]
+        rules:
+          - {attribute: years_operating, operator: gte, value: 2, kind: hard, basis: published, text: "Registered and operating in Kenya for at least 2 years", cell: "Directory!J13"}
+          - {attribute: legal_form, operator: not_in, value: [unregistered], kind: hard, basis: published, text: "Registered business", cell: "Directory!J13"}
+          - {attribute: local_ownership_pct, operator: gte, value: 51, kind: hard, basis: published, text: "At least 51% Kenyan ownership", cell: "Directory!J13"}
+          - {attribute: employees, operator: gte, value: 4, kind: hard, basis: published, text: "At least 4 permanent employees", cell: "Directory!J13"}
+          - {attribute: marginalised_staff_pct, operator: gte, value: 5, kind: hard, basis: published, text: "At least 5% of employees from marginalised groups (not encoded in legacy formula)", cell: "Directory!J13"}
+          - {attribute: sector, operator: in, value: [creative_industries], kind: hard, basis: published, text: "Operates in an eligible creative-industry value chain", cell: "Directory!J13"}
+    calls:
+      - key: heva_ota_window
+        product: heva_ota_growth
+        name: Ota Growth disbursement period
+        closes_at: "2026-12-31"
+        status: unknown
+        window_note: "Directory!O13: applications shown as open; funding/disbursement period stated through 31 Dec 2026 (as read 22 Sep 2026)."
+  6:
+    institution: aecf
+    products:
+      - key: aecf_blue
+        name: Investing in Women in the Blue Economy, SME Window
+        instrument_class: grant
+        instrument_type: performance_grant
+        access_route: programme_cohort
+        purposes: [growth_expansion, project_innovation]
+        sectors: [blue_economy]
+        stages: [operating_small, growth]
+        target_groups: [women]
+        ticket: {min: 7000001, max: 50000000, currency: KES, basis: "Directory!E14: KES 7,000,001–KES 50,000,000; applicant contribution 1:0.5"}
+        channels: [online_portal]
+        location_tags: [KE-BLUE-ECONOMY-COUNTIES]
+        rules:
+          - {attribute: sector, operator: in, value: [blue_economy], kind: hard, basis: published, text: "Eligible blue-economy activity", cell: "Directory!J14"}
+          - {attribute: women_owned_or_led, operator: is_true, kind: hard, basis: published, text: "Women or young-women ownership/leadership (legacy formula used ≥51% women ownership: not in source, replaced)", cell: "Directory!J14"}
+          - {attribute: location_tag, operator: in, value: [KE-BLUE-ECONOMY-COUNTIES], kind: hard, basis: published, text: "Project in a focus county", cell: "Directory!J14"}
+          - {attribute: matching_funds, operator: is_true, kind: hard, basis: published, text: "Ability to meet the matching contribution", cell: "Directory!J14"}
+    calls:
+      - key: aecf_blue_round
+        product: aecf_blue
+        name: Blue Economy SME Window (current round)
+        status: unknown
+        window_note: "Directory!O14: each round has its own deadline and term sheet; live round not confirmed."
+  7:
+    institution: kcic
+    split_reason: "Directory!J15 names two tracks with different gates (incubation: prototype; accelerator: revenue > KES 2m)."
+    products:
+      - key: kcic_incubation
+        name: GreenBiz Incubation
+        instrument_class: non_financial
+        instrument_type: incubation_acceleration
+        access_route: programme_cohort
+        purposes: [project_innovation]
+        sectors: [climate_energy_water_waste]
+        stages: [prototype, startup]
+        target_groups: [climate_innovators]
+        ticket: {basis: "Directory!E15: support and financing vary by cohort"}
+        channels: [online_portal]
+        rules:
+          - {attribute: sector, operator: in, value: [climate_energy_water_waste], kind: hard, basis: published, text: "Climate / green solution", cell: "Directory!J15"}
+          - {attribute: has_prototype, operator: is_true, kind: hard, basis: published, text: "At least a developed prototype", cell: "Directory!J15"}
+      - key: kcic_accelerator
+        name: GreenBiz Accelerator
+        instrument_class: non_financial
+        instrument_type: incubation_acceleration
+        access_route: programme_cohort
+        purposes: [growth_expansion]
+        sectors: [climate_energy_water_waste]
+        stages: [early_revenue, growth]
+        target_groups: [climate_innovators]
+        ticket: {basis: "Directory!E15: support and financing vary by cohort"}
+        channels: [online_portal]
+        rules:
+          - {attribute: sector, operator: in, value: [climate_energy_water_waste], kind: hard, basis: published, text: "Climate / green solution", cell: "Directory!J15"}
+          - {attribute: annual_turnover, operator: gte, value: 2000000, currency: KES, kind: hard, basis: published, text: "Proven business model and annual revenue above KES 2 million", cell: "Directory!J15"}
+    calls:
+      - key: kcic_cohort
+        product: kcic_incubation
+        name: GreenBiz cohort intake (next)
+        status: unknown
+        window_note: "Directory!O15: no universal rolling window; eligibility and documents change by cohort."
+  8:
+    institution: kcv
+    products:
+      - key: kcv_patient
+        name: Patient capital (concessional debt and tailored instruments)
+        instrument_class: hybrid
+        instrument_type: tailored_mixed
+        access_route: direct
+        purposes: [growth_expansion]
+        sectors: [agriculture_agribusiness, climate_energy_water_waste]
+        stages: [early_revenue, growth]
+        target_groups: [climate_innovators]
+        ticket: {basis: "Directory!E16: tailored after assessment; not publicly standardised"}
+        channels: [online_portal, email_pitch]
+        rules:
+          - {attribute: sector, operator: in, value: [agriculture_agribusiness, climate_energy_water_waste], kind: hard, basis: published, text: "Priority climate-smart sector", cell: "Directory!J16"}
+          - {attribute: impact_case, operator: is_true, kind: hard, basis: published, text: "Measurable climate and inclusion impact", cell: "Directory!J16"}
+          - {attribute: proof_of_concept_revenue, operator: is_true, kind: hard, basis: interpreted, text: "Early- or growth-stage with market traction potential (legacy proxy: proof of concept and revenue)", cell: "Funder Pathway!C16"}
+  9:
+    institution: root
+    products:
+      - key: root_kenya
+        name: Working-capital and growth loans (Kenya)
+        instrument_class: debt
+        instrument_type: working_capital_loan
+        access_route: direct
+        purposes: [working_capital, growth_expansion]
+        sectors: [agriculture_agribusiness]
+        stages: [growth, established_medium]
+        target_groups: [groups]
+        ticket: {basis: "Directory!E17: tailored; no Kenya ticket published"}
+        channels: [online_portal]
+        rules:
+          - {attribute: sector, operator: in, value: [agriculture_agribusiness], kind: hard, basis: published, text: "Eligible agricultural value chain", cell: "Directory!J17"}
+          - {attribute: turnover_meets_usd_100k, operator: is_true, kind: hard, basis: published, text: "At least US$100,000 annual revenue", cell: "Directory!J17"}
+          - {attribute: offtaker, operator: is_true, kind: hard, basis: published, text: "Strong established buyer relationships", cell: "Directory!J17"}
+          - {attribute: years_operating, operator: gte, value: 3, kind: hard, basis: interpreted, text: "Generally at least 3 years in operation ('generally' treated as hard by legacy formula)", cell: "Directory!J17"}
+  10:
+    institution: grofin
+    products:
+      - key: grofin_kenya
+        name: SME loan plus business support (Kenya)
+        instrument_class: debt
+        instrument_type: sme_loan_mixed
+        access_route: direct
+        purposes: [working_capital, asset_purchase, growth_expansion]
+        sectors: [general]
+        sector_note: "Directory!G18: primary agriculture commonly excluded; agro-processing may qualify. Not encoded as a rule."
+        stages: [operating_small, growth]
+        target_groups: []
+        ticket: {basis: "Directory!E18: tailored after assessment"}
+        channels: [online_portal]
+        rules:
+          - {attribute: credit_ok, operator: is_true, kind: hard, basis: interpreted, text: "Capacity to repay (legacy proxy: acceptable credit history)", cell: "Directory!J18"}
+          - {attribute: years_operating, operator: gte, value: 1, kind: hard, basis: assumed, text: "Operating SME (legacy formula used ≥1 year; no published threshold)", cell: "Funder Pathway!C18"}
+  11:
+    institution: kie
+    products:
+      - key: kie_sme_loan
+        name: SME Loan (fixed and working capital)
+        instrument_class: debt
+        instrument_type: sme_loan_mixed
+        access_route: direct
+        purposes: [asset_purchase, working_capital]
+        sectors: [manufacturing_value_addition]
+        stages: [startup, operating_small, growth]
+        target_groups: []
+        ticket: {min: 500000, max: 20000000, currency: KES, basis: "Directory!E19: KES 500,000–KES 20,000,000; 10% reducing; up to 8 years; ~140% collateral cover"}
+        pricing: "Published interest 10% reducing balance (Directory!E19)"
+        tenor: "Up to 8 years (Directory!E19)"
+        security: "Secured loans require collateral cover of about 140% (Directory!E19)"
+        channels: [branch]
+        rules:
+          - {attribute: sector, operator: in, value: [manufacturing_value_addition], kind: hard, basis: published, text: "Manufacturing, value addition or complementary service", cell: "Directory!J19"}
+          - {attribute: years_operating, operator: gte, value: 2, applies_if: {attribute: purpose, operator: eq, value: working_capital}, kind: hard, basis: published, text: "Working-capital applicant operated at least 2 years", cell: "Directory!J19"}
+          - {attribute: legal_form, operator: not_in, value: [unregistered], applies_if: {attribute: funding_amount, operator: gte, value: 500001, currency: KES}, kind: hard, basis: published, text: "Formal registration required for borrowing above KES 500,000", cell: "Directory!J19"}
+          - {attribute: collateral_available, operator: is_true, kind: hard, basis: interpreted, text: "Acceptable security / guarantees", cell: "Directory!J19"}
+  12:
+    institution: kdc
+    split_reason: "Directory!D20 lists working capital, asset, project, green, equity and structured finance; product boundaries not published in workbook. Kept as one record flagged for split research."
+    products:
+      - key: kdc_finance
+        name: KDC enterprise finance (multiple products, to be split)
+        instrument_class: hybrid
+        instrument_type: tailored_mixed
+        access_route: direct
+        purposes: [working_capital, asset_purchase, project_innovation, green_investment]
+        sectors: [manufacturing_value_addition, general]
+        stages: [growth, established_medium]
+        target_groups: []
+        ticket: {basis: "Directory!E20: tailored; better suited to medium and larger enterprises"}
+        channels: [online_portal]
+        rules:
+          - {attribute: legal_form, operator: not_in, value: [unregistered], kind: hard, basis: interpreted, text: "Formally registered enterprise", cell: "Eligibility Rules!B18"}
+          - {attribute: years_operating, operator: gte, value: 2, kind: hard, basis: assumed, text: "Established enterprise (legacy formula used ≥2 years; no published threshold)", cell: "Funder Pathway!C20"}
+  13:
+    institution: yedf
+    split_reason: "Directory!E21 names start-up (KES 100k–500k) and expansion/asset finance (up to KES 5m) with different operating-history rules."
+    products:
+      - key: yedf_vuka_startup
+        name: Vuka start-up loan
+        instrument_class: debt
+        instrument_type: term_loan
+        access_route: direct
+        purposes: [startup_capital]
+        sectors: [general]
+        stages: [startup]
+        target_groups: [youth]
+        ticket: {min: 100000, max: 500000, currency: KES, basis: "Directory!E21"}
+        channels: [county_office, branch]
+        rules:
+          - {attribute: founder_age, operator: between, value: [18, 34], kind: hard, basis: published, text: "Youth applicant aged 18–34", cell: "Eligibility Rules!B19"}
+      - key: yedf_vuka_expansion
+        name: Vuka expansion and asset finance loan
+        instrument_class: debt
+        instrument_type: term_loan
+        access_route: direct
+        purposes: [growth_expansion, asset_purchase]
+        sectors: [general]
+        stages: [operating_small, growth]
+        target_groups: [youth]
+        ticket: {min: null, max: 5000000, currency: KES, basis: "Directory!E21: expansion and asset finance up to KES 5,000,000"}
+        channels: [county_office, branch]
+        rules:
+          - {attribute: founder_age, operator: between, value: [18, 34], kind: hard, basis: published, text: "Youth applicant aged 18–34", cell: "Eligibility Rules!B19"}
+          - {attribute: years_operating, operator: gte, value: 0.5, applies_if: {attribute: legal_form, operator: in, value: [sole_proprietorship, partnership]}, kind: hard, basis: published, text: "Sole proprietorships and partnerships at least 6 months in operation", cell: "Directory!J21"}
+          - {attribute: years_operating, operator: gte, value: 1, applies_if: {attribute: legal_form, operator: eq, value: limited_company}, kind: hard, basis: published, text: "Limited companies at least 1 year in operation", cell: "Directory!J21"}
+  14:
+    institution: yedf
+    products:
+      - key: yedf_go_green
+        name: Go Green Finance loan
+        instrument_class: debt
+        instrument_type: term_loan
+        access_route: direct
+        purposes: [green_investment, startup_capital, growth_expansion]
+        sectors: [climate_energy_water_waste]
+        stages: [startup, operating_small]
+        target_groups: [youth]
+        ticket: {min: 20000, max: 2000000, currency: KES, basis: "Directory!E22: KES 20,000–KES 2,000,000; max term 2 years"}
+        tenor: "Maximum 2 years (Directory!E22)"
+        channels: [county_office]
+        rules:
+          - {attribute: founder_age, operator: between, value: [18, 34], kind: hard, basis: published, text: "Youth entrepreneur aged 18–34", cell: "Eligibility Rules!B20"}
+          - {attribute: sector, operator: in, value: [climate_energy_water_waste], kind: hard, basis: published, text: "Eligible green-economy business", cell: "Directory!J22"}
+  15:
+    institution: wef
+    products:
+      - key: wef_tuinuke
+        name: Tuinuke group loan
+        instrument_class: debt
+        instrument_type: group_loan
+        access_route: direct
+        purposes: [working_capital, growth_expansion]
+        sectors: [general]
+        stages: [operating_small]
+        target_groups: [women, groups]
+        ticket: {min: 50000, max: 750000, currency: KES, basis: "Directory!E23: KES 50,000–KES 750,000 across graduation cycles"}
+        channels: [mobile_ussd, county_office]
+        rules:
+          - {attribute: group_type, operator: eq, value: women_group, kind: hard, basis: published, text: "Registered self-help group of women", cell: "Directory!J23"}
+          - {attribute: group_members, operator: between, value: [10, 30], kind: hard, basis: published, text: "Group of 10–30 members", cell: "Directory!J23"}
+          - {attribute: group_registered_months, operator: gte, value: 3, kind: hard, basis: published, text: "Registered with Social Services or MSEA for at least 3 months (not encoded in legacy formula)", cell: "Directory!J23"}
+          - {attribute: bank_account, operator: is_true, kind: hard, basis: published, text: "Active commercial bank account", cell: "Directory!J23"}
+          - {attribute: founder_age, operator: gte, value: 18, kind: hard, basis: published, text: "Members 18+", cell: "Directory!J23"}
+  16:
+    institution: uwezo
+    products:
+      - key: uwezo_wezesha
+        name: Wezesha constituency group loan
+        instrument_class: debt
+        instrument_type: group_loan
+        access_route: direct
+        purposes: [working_capital, growth_expansion]
+        sectors: [general]
+        stages: [operating_small]
+        target_groups: [women, youth, persons_with_disabilities, groups]
+        ticket: {min: 50000, max: 100000, currency: KES, basis: "Directory!E24: first-time borrowers KES 50,000–KES 100,000; interest-free"}
+        pricing: "Interest-free (Directory!D24)"
+        channels: [county_office]
+        rules:
+          - {attribute: group_type, operator: in, value: [women_group, youth_group, pwd_group], kind: hard, basis: published, text: "Registered youth, women or PWD group", cell: "Directory!J24"}
+          - {attribute: group_composition_met, operator: is_true, kind: hard, basis: published, text: "At least 70% target-group membership and 100% target-group leadership", cell: "Directory!J24"}
+          - {attribute: bank_account, operator: is_true, kind: hard, basis: interpreted, text: "Bank account (legacy formula gate; Uwezo form requests bank data)", cell: "Form Extracts!D16"}
+  17:
+    institution: hustler
+    split_reason: "Directory!B25 names Personal, Group and Bridge products. Bridge terms are not described in the workbook."
+    products:
+      - key: hustler_personal
+        name: Hustler Fund Personal
+        instrument_class: debt
+        instrument_type: digital_credit
+        access_route: digital
+        purposes: [working_capital]
+        sectors: [general]
+        stages: [operating_small]
+        target_groups: [base_of_pyramid]
+        ticket: {basis: "Directory!E25: limits assigned digitally; confirm in-app/USSD"}
+        channels: [mobile_ussd, mobile_app]
+        rules:
+          - {attribute: founder_age, operator: gte, value: 18, kind: hard, basis: published, text: "Kenyan adult with valid national ID", cell: "Directory!J25"}
+          - {attribute: bank_account, operator: is_true, kind: hard, basis: published, text: "Registered mobile number and mobile-money account", cell: "Directory!J25"}
+      - key: hustler_group
+        name: Hustler Fund Group
+        instrument_class: debt
+        instrument_type: digital_credit
+        access_route: digital
+        purposes: [working_capital]
+        sectors: [general]
+        stages: [operating_small]
+        target_groups: [groups, base_of_pyramid]
+        ticket: {basis: "Directory!E25"}
+        channels: [mobile_ussd]
+        rules:
+          - {attribute: group_type, operator: neq, value: not_applicable, kind: hard, basis: published, text: "Registered / verified group", cell: "Directory!J25"}
+      - key: hustler_bridge
+        name: Hustler Fund Bridge (terms not in source)
+        instrument_class: debt
+        instrument_type: digital_credit
+        access_route: digital
+        purposes: [working_capital]
+        sectors: [general]
+        stages: [operating_small]
+        target_groups: [base_of_pyramid]
+        ticket: {basis: "Not described in workbook"}
+        channels: [mobile_ussd]
+        rules: []
+  18:
+    institution: cgs
+    products:
+      - key: cgs_guarantee
+        name: Partial credit guarantee on participating-bank loans
+        instrument_class: guarantee
+        instrument_type: credit_guarantee
+        access_route: intermediary
+        intermediary_note: "Apply to a participating bank; the bank remains the credit decision-maker (Directory!M26, U26)."
+        purposes: [working_capital, asset_purchase, growth_expansion]
+        sectors: [general]
+        stages: [operating_small, growth]
+        target_groups: []
+        ticket: {basis: "Directory!E26: loan size set by participating bank"}
+        channels: [partner_institution]
+        rules:
+          - {attribute: legal_form, operator: not_in, value: [unregistered], kind: hard, basis: interpreted, text: "Kenyan MSME passing participating-bank appraisal (legacy proxy: registered)", cell: "Funder Pathway!C26"}
+          - {attribute: credit_ok, operator: is_true, kind: hard, basis: interpreted, text: "Acceptable participating-bank credit appraisal", cell: "Directory!J26"}
+  19:
+    institution: acumen
+    products:
+      - key: acumen_ea
+        name: East Africa patient capital
+        instrument_class: equity
+        instrument_type: impact_equity
+        access_route: direct
+        purposes: [growth_expansion]
+        sectors: [agriculture_agribusiness, climate_energy_water_waste, education, health]
+        stages: [early_revenue, growth]
+        target_groups: [low_income_markets]
+        ticket: {basis: "Directory!E27: tailored; no standard ticket published"}
+        channels: [email_pitch]
+        coverage_extra: [UG, TZ]
+        coverage_note: "Directory!H27/J27: East Africa focus prioritises Kenya, Uganda and Tanzania."
+        rules:
+          - {attribute: impact_case, operator: is_true, kind: hard, basis: published, text: "Addresses a major need of low-income or underserved customers", cell: "Directory!J27"}
+          - {attribute: venture_scale, operator: is_true, kind: hard, basis: interpreted, text: "Scalable model (legacy proxy: venture-scale ambition)", cell: "Directory!J27"}
+  20:
+    institution: novastar
+    products:
+      - key: novastar_equity
+        name: Venture equity
+        instrument_class: equity
+        instrument_type: venture_equity
+        access_route: direct
+        purposes: [growth_expansion]
+        sectors: [general]
+        stages: [early_revenue, growth]
+        target_groups: []
+        ticket: {basis: "Directory!E28: tailored by fund and round"}
+        channels: [email_pitch]
+        rules:
+          - {attribute: venture_scale, operator: is_true, kind: hard, basis: published, text: "Rapidly scalable, market-transforming business", cell: "Directory!J28"}
+          - {attribute: proof_of_concept_revenue, operator: is_true, kind: hard, basis: assumed, text: "Legacy formula required proof of concept; not stated in source", cell: "Funder Pathway!C28"}
+  21:
+    institution: tlcom
+    split_reason: "Directory!E29 distinguishes TAPSI pre-seed (up to US$200,000) from main seed/Series A funds."
+    products:
+      - key: tlcom_tapsi
+        name: TAPSI pre-seed
+        instrument_class: equity
+        instrument_type: venture_equity
+        access_route: direct
+        purposes: [startup_capital, growth_expansion]
+        sectors: [technology_digital]
+        stages: [prototype, startup, early_revenue]
+        target_groups: []
+        ticket: {min: null, max: 200000, currency: USD, basis: "Directory!E29: TAPSI pre-seed up to US$200,000"}
+        channels: [email_pitch]
+        coverage_extra: [NG, GH, UG, RW, ZA]
+        coverage_note: "Directory!H29: Africa, including Kenya; verify country list."
+        rules:
+          - {attribute: sector, operator: in, value: [technology_digital], kind: hard, basis: published, text: "Technology or technology-enabled business", cell: "Directory!J29"}
+          - {attribute: venture_scale, operator: is_true, kind: hard, basis: published, text: "Credible path to venture-scale growth", cell: "Directory!J29"}
+      - key: tlcom_funds
+        name: Seed and Series A venture funds
+        instrument_class: equity
+        instrument_type: venture_equity
+        access_route: direct
+        purposes: [growth_expansion]
+        sectors: [technology_digital]
+        stages: [early_revenue, growth]
+        target_groups: []
+        ticket: {basis: "Directory!E29: depends on the relevant fund"}
+        channels: [email_pitch]
+        coverage_extra: [NG, GH, UG, RW, ZA]
+        rules:
+          - {attribute: sector, operator: in, value: [technology_digital], kind: hard, basis: published, text: "Technology or technology-enabled business", cell: "Directory!J29"}
+          - {attribute: venture_scale, operator: is_true, kind: hard, basis: published, text: "Credible path to venture-scale growth", cell: "Directory!J29"}
+  22:
+    institution: aecf
+    products:
+      - key: kkcf
+        name: Kakuma Kalobeyei Challenge Fund, private-sector window
+        instrument_class: grant
+        instrument_type: challenge_fund_grant
+        access_route: programme_cohort
+        purposes: [growth_expansion, project_innovation]
+        sectors: [general]
+        stages: [operating_small, growth]
+        target_groups: [refugees_host_communities]
+        ticket: {basis: "Directory!E30: amount and match depend on window"}
+        channels: [online_portal]
+        location_tags: [KE-KAKUMA-KALOBEYEI]
+        review_note: "Directory lists this as 'AECF — Kakuma Kalobeyei Challenge Fund' with source kkcfke.org. Fund manager relationship to AECF to be confirmed."
+        rules:
+          - {attribute: location_tag, operator: in, value: [KE-KAKUMA-KALOBEYEI], kind: hard, basis: published, text: "Investment benefits Kakuma/Kalobeyei", cell: "Directory!J30"}
+          - {attribute: legal_form, operator: not_in, value: [unregistered], kind: hard, basis: published, text: "Legally registered enterprise", cell: "Directory!J30"}
+          - {attribute: impact_case, operator: is_true, kind: hard, basis: published, text: "Measurable employment / market impact", cell: "Directory!J30"}
+    calls:
+      - key: kkcf_window
+        product: kkcf
+        name: KKCF private-sector window (next)
+        status: unknown
+        window_note: "Directory!O30: previous window pages remain online; confirm whether a new round is open."
+  23:
+    institution: mastercard_fdn
+    products:
+      - key: mcf_frp
+        name: Fund for Resilience and Prosperity challenge grants
+        instrument_class: grant
+        instrument_type: challenge_fund_grant
+        access_route: programme_cohort
+        purposes: [growth_expansion]
+        sectors: [agriculture_agribusiness, climate_energy_water_waste, technology_digital]
+        stages: [growth]
+        target_groups: [youth, women, persons_with_disabilities, refugees_host_communities]
+        ticket: {basis: "Directory!E31: call-specific"}
+        channels: [online_portal]
+        coverage_extra: [GH, UG, RW, NG, ET, TZ]
+        coverage_note: "Directory!H31: 20 Sub-Saharan African countries including Kenya. Only countries in the platform country table are mapped; full list to verify."
+        rules:
+          - {attribute: sector, operator: in, value: [agriculture_agribusiness, climate_energy_water_waste, technology_digital], kind: hard, basis: published, text: "Eligible thematic sector", cell: "Directory!G31"}
+          - {attribute: impact_case, operator: is_true, kind: hard, basis: published, text: "Ability to create work opportunities for young people at scale", cell: "Directory!J31"}
+    calls:
+      - key: mcf_frp_next
+        product: mcf_frp
+        name: FRP thematic challenge (next call)
+        status: unknown
+        window_note: "Directory!O31: agribusiness challenge launched in 2024; verify the next thematic call."
+  24:
+    institution: aecf
+    products:
+      - key: aecf_react
+        name: REACT Kenya milestone-based grants
+        instrument_class: grant
+        instrument_type: performance_grant
+        access_route: programme_cohort
+        purposes: [growth_expansion, green_investment]
+        sectors: [climate_energy_water_waste]
+        stages: [early_revenue, growth]
+        target_groups: []
+        ticket: {min: 100000, max: 250000, currency: USD, basis: "Directory!E32: US$100,000–US$250,000 for early-stage firms; larger ranges by turnover"}
+        channels: [online_portal]
+        rules:
+          - {attribute: sector, operator: in, value: [climate_energy_water_waste], kind: hard, basis: published, text: "Energy, e-mobility, circular economy or green-transition technology", cell: "Directory!G32"}
+          - {attribute: years_operating, operator: gte, value: 2, kind: hard, basis: published, text: "At least 2 years in operation", cell: "Directory!J32"}
+          - {attribute: legal_form, operator: in, value: [limited_company, other_for_profit], kind: hard, basis: published, text: "Legally registered for-profit company or Kenyan branch/subsidiary", cell: "Directory!J32"}
+          - {attribute: matching_funds, operator: is_true, kind: hard, basis: published, text: "Applicant match of 40% of AECF funding", cell: "Directory!E32"}
+    calls:
+      - key: react_2025
+        product: aecf_react
+        name: REACT Kenya MBG window (2025 term sheet)
+        closes_at: "2025-09-19"
+        status: closed
+        window_note: "Directory!O32: term-sheet window closed 19 Sep 2025; programme runs to 2028."
+
+# Document Matrix group columns (B..M) -> document_type group codes
+document_matrix_columns:
+  B: grp_application_profile
+  C: grp_id_kyc
+  D: grp_registration
+  E: grp_ownership
+  F: grp_tax_permits
+  G: grp_financial_statements
+  H: grp_bank_statements
+  I: grp_business_plan_pitch
+  J: grp_budget_use_of_funds
+  K: grp_contracts_traction
+  L: grp_security_match
+  M: grp_impact_esg
+
+# SME Profile document rows (A35..A67) -> specific document codes, used to decode Funder Pathway column D formulas.
+sme_profile_document_rows:
+  35: id_government
+  36: business_registration_cert
+  37: incorporation_company_register
+  38: tax_identity_cert
+  39: tax_compliance_cert
+  40: business_permit_licences
+  41: bank_statements_6m
+  42: bank_statements_24m
+  43: management_accounts
+  44: financial_statements_1y
+  45: financial_statements_2y
+  46: audited_financials_3y
+  47: business_plan
+  48: financial_projections
+  49: pitch_deck_profile
+  50: budget_use_of_funds
+  51: sales_records_6m
+  52: offtaker_contracts
+  53: lpo_invoices
+  54: supplier_quotations
+  55: collateral_documents
+  56: guarantors
+  57: insurance_cover
+  58: matching_funds_evidence
+  59: group_registration_cert
+  60: group_minutes_contributions
+  61: impact_esg_metrics
+  62: environmental_technical_certs
+  63: team_cvs_finance_capacity
+  64: cap_table
+  65: other_loan_statements
+  66: photos_site_maps
+  67: receipts_donor_remittance
+
+# SME Profile input rows (A6..A30) -> sme_attribute codes (crosswalk only; no SME data is imported)
+sme_profile_input_rows:
+  6: legal_form
+  7: country
+  8: years_operating
+  9: annual_turnover
+  10: turnover_meets_usd_100k
+  11: employees
+  12: local_ownership_pct
+  13: women_ownership_pct
+  14: founder_age
+  15: group_type
+  16: group_composition_met
+  17: group_members
+  18: sector
+  19: location_tag
+  20: funding_amount
+  21: purpose
+  22: instruments_acceptable
+  23: proof_of_concept_revenue
+  24: diaspora_donor
+  25: matching_funds
+  26: impact_case
+  27: offtaker
+  28: bank_account
+  29: credit_ok
+  30: venture_scale
+
+# Legacy status labels -> what the platform stores. Legacy label is kept verbatim in availability_note and the ledger.
+legacy_status_map:
+  "Open now": unknown
+  "Ongoing intake": unknown
+  "Ongoing / selective": unknown
+  "Periodic / closed": unknown
+  "Verify current call": unknown
+  "Partner intake varies": unknown
+  "Cohort / call based": unknown
+
+legacy_evidence_map:
+  "Published exact": published_exact
+  "Programme exact; documents partner-specific": programme_exact_partner_docs
+  "Call terms exact; some DD documents to confirm": call_terms_exact_dd_confirm
+  "Term sheet exact": published_exact

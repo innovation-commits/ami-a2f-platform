@@ -1,0 +1,44 @@
+{% extends "base.html" %}{% block title %}Candidate {{ c.candidate_id }}{% endblock %}
+{% block content %}
+{% set x = c.extracted %}
+<p class="small"><a href="/discovery">← Inbox</a></p>
+<h1>{{ x.title or x.display_name or x.institution or c.candidate_id }}</h1>
+<p class="sub">{{ c.candidate_id }} · {{ c.kind|badge }} {{ c.entity_type }} · {{ c.status|badge }} · origin {{ c.origin }} · confidence {{ c.extraction_confidence }}</p>
+{% if c.reviewer_note %}<div class="notice small">{{ c.reviewer_note }}</div>{% endif %}
+<div class="layout-side"><div>
+{% if c.proposed_changes %}<div class="card"><h2 style="margin-top:0">Proposed changes (before → after)</h2>
+<table>{% for f, d in c.proposed_changes.items() %}<tr><td><strong>{{ f|replace('_',' ') }}</strong></td><td><span class="diff-before">{{ d.before if d.before is not none else '∅' }}</span></td><td>→</td><td><span class="diff-after">{{ d.after }}</span></td></tr>{% endfor %}</table>
+{% if matched %}<p class="small">Published record: {{ matched.name or matched.display_name }} ({{ c.matched_entity_id }}, match score {{ c.match_score }}). It stays unchanged until approval.</p>{% endif %}</div>{% endif %}
+<div class="card"><h2 style="margin-top:0">Extracted attributes</h2>
+<dl class="kv small">{% for k, v in x.items() if not k.startswith('_') %}<dt>{{ k|replace('_',' ') }}</dt><dd>{{ v }}</dd>{% endfor %}</dl>
+{% if c.candidate_url %}<p class="small">Candidate URL: <a href="{{ c.candidate_url }}" target="_blank" rel="noopener noreferrer">{{ c.candidate_url }}</a></p>{% endif %}
+{% if c.source_name %}<p class="small">Source: {{ c.source_name }} · <span class="mono">{{ c.source_url }}</span></p>{% endif %}
+{% if snap %}<p class="small">Snapshot <a href="/snapshots/{{ snap.snapshot_id }}">{{ snap.snapshot_id }}</a> fetched {{ snap.fetched_at|fdate }} · sha256 <span class="mono">{{ snap.checksum[:16] }}…</span> · {{ snap.size }} chars</p>{% endif %}
+</div>
+{% if dupes %}<div class="card"><h2 style="margin-top:0">Possible duplicates</h2>{% for d in dupes %}<div class="small">{{ d.t }} <a href="/{{ 'institutions' if d.t == 'institution' else 'discovery' }}/{{ d.id }}">{{ d.name }}</a> ({{ d.id }}) · similarity {{ '%.2f'|format(d.s) }}</div>{% endfor %}</div>{% endif %}
+<div class="card"><h2 style="margin-top:0">History</h2>{% for e in events %}<div class="small">{{ e.created_at|fdate }} · <strong>{{ e.action }}</strong> by {{ e.actor }} ({{ e.actor_role }}){% if e.rationale %}: {{ e.rationale }}{% endif %}</div>{% else %}<p class="small muted">No actions yet.</p>{% endfor %}</div>
+</div>
+<aside>
+{% if c.status not in ('approved','rejected','duplicate') %}
+{% if can('discovery.triage') and c.status in ('discovered',) %}<div class="card"><h3 style="margin-top:0">1 · Triage</h3>
+<form method="post" action="/discovery/{{ c.candidate_id }}/triage"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="text" name="note" placeholder="Note (optional)"><button class="btn small">Mark triaged</button></form></div>{% endif %}
+{% if can('discovery.triage') and c.status in ('discovered','triaged') %}<div class="card"><h3 style="margin-top:0">2 · Request verification</h3>
+<form method="post" action="/discovery/{{ c.candidate_id }}/request_verification"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="text" name="note" placeholder="What to check"><button class="btn small">Send to reviewer</button></form>
+<details><summary class="small">Edit extracted fields</summary><form method="post" action="/discovery/{{ c.candidate_id }}/edit"><input type="hidden" name="csrf" value="{{ csrf }}">
+{% for k in ['title','closes_at','opens_at','url','amount_min','amount_max','currency','eligibility_text'] %}<label>{{ k|replace('_',' ') }}</label><input type="text" name="f_{{ k }}" value="{{ x.get(k, '') }}">{% endfor %}
+<input type="text" name="note" placeholder="Why"><button class="btn small">Save edits</button></form></details></div>{% endif %}
+{% if can('discovery.verify') and c.status in ('discovered','triaged','needs_verification') %}<div class="card"><h3 style="margin-top:0">3 · Verify against official source</h3>
+<form method="post" action="/discovery/{{ c.candidate_id }}/verify"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Official URL you checked</label><input type="url" name="evidence_url" value="{{ c.candidate_url or '' }}" required>
+<label>Exact excerpt that supports it</label><textarea name="excerpt" required minlength="10"></textarea>
+<label>Evidence type</label><select name="source_type"><option value="official_page">Official page</option><option value="official_document">Official document</option><option value="term_sheet">Term sheet</option><option value="application_form">Application form</option><option value="direct_communication">Direct communication</option></select>
+<p class="small muted">Aggregator listings and search results are leads, not evidence.</p><input type="text" name="note" placeholder="Note"><button class="btn small">Record verification</button></form></div>{% endif %}
+{% if can('discovery.approve') and c.status == 'verified' %}<div class="card"><h3 style="margin-top:0">4 · Approve and publish</h3>
+<form method="post" action="/discovery/{{ c.candidate_id }}/approve"><input type="hidden" name="csrf" value="{{ csrf }}">
+{% if c.kind == 'new' and c.entity_type == 'call' and not x.institution_id %}<label>Institution</label><select name="institution_id" required><option value="">Choose…</option>{% for i in institutions %}<option value="{{ i.institution_id }}">{{ i.display_name }}</option>{% endfor %}</select>{% endif %}
+<label>Rationale</label><input type="text" name="rationale" required minlength="5"><p class="small muted">Verified by {{ x._verified_by }}. You must be a different person.</p><button class="btn small brand">Approve &amp; publish</button></form></div>{% endif %}
+{% if can('discovery.triage') %}<div class="card"><h3 style="margin-top:0">Reject</h3><form method="post" action="/discovery/{{ c.candidate_id }}/reject"><input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="text" name="reason" placeholder="Reason" required minlength="5"><input type="text" name="duplicate_of" placeholder="Duplicate of (ID, optional)"><button class="btn small danger">Reject</button></form></div>{% endif %}
+{% else %}<div class="card"><p>This candidate is closed ({{ c.status }}).{% if c.applied_entity_id %} Applied to {{ c.applied_entity_id }}.{% endif %}</p></div>{% endif %}
+</aside></div>
+{% endblock %}

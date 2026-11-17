@@ -1,0 +1,19 @@
+A2F Version 0 - Finance Provider+ Produc | FI Database Field Description  | merged       | 21
+A2F Version 0 - Finance Provider+ Produc | FI Database Structure          | imported     | 5
+A2F Version 0 - Finance Provider+ Produc | FI Database Structure          | merged       | 9
+Kenya_SME_Funder_Directory_2026.xlsm     | Directory                      | excluded     | 4
+Kenya_SME_Funder_Directory_2026.xlsm     | Directory                      | imported     | 20
+Kenya_SME_Funder_Directory_2026.xlsm     | Directory                      | split        | 4
+Kenya_SME_Funder_Directory_2026.xlsm     | Document Matrix                | imported     | 20
+Kenya_SME_Funder_Directory_2026.xlsm     | Document Matrix                | split        | 4
+Kenya_SME_Funder_Directory_2026.xlsm     | Eligibility Rules              | merged       | 24
+Kenya_SME_Funder_Directory_2026.xlsm     | Form Extracts                  | imported     | 32
+Kenya_SME_Funder_Directory_2026.xlsm     | Funder Pathway                 | excluded     | 4
+Kenya_SME_Funder_Directory_2026.xlsm     | Funder Pathway                 | merged       | 21
+Kenya_SME_Funder_Directory_2026.xlsm     | Funder Pathway                 | needs_review | 3
+Kenya_SME_Funder_Directory_2026.xlsm     | Landscape & Sources            | excluded     | 7
+Kenya_SME_Funder_Directory_2026.xlsm     | Landscape & Sources            | imported     | 7
+Kenya_SME_Funder_Directory_2026.xlsm     | Landscape & Sources            | merged       | 9
+Kenya_SME_Funder_Directory_2026.xlsm     | SME Profile                    | excluded     | 4
+Kenya_SME_Funder_Directory_2026.xlsm     | SME Profile                    | merged       | 58
+ledger written to docs/migration_ledger.csv

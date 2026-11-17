@@ -1,0 +1,15 @@
+<p class="small muted">{{ rows|length }} product{{ '' if rows|length == 1 else 's' }}{% if rows|length >= 300 %} (first 300; refine filters){% endif %}</p>
+<div class="table-wrap card" style="padding:0"><table>
+<tr><th>Product</th><th>Instrument</th><th>Ticket</th><th>Countries</th><th>Status</th><th>Next deadline</th><th>Last verified</th><th></th></tr>
+{% for r in rows %}<tr>
+  <td><a href="/products/{{ r.product_id }}"><strong>{{ r.name }}</strong></a>{% if r.is_demo %} <span class="badge b-demo">DEMO</span>{% endif %}
+    <div class="small muted"><a href="/institutions/{{ r.institution_id }}">{{ r.institution }}</a> · {{ r.product_id }}</div></td>
+  <td>{{ r.instrument_class|capitalize }}<div class="small muted">{{ r.instrument_type|replace('_',' ') }}</div></td>
+  <td class="nowrap">{% if r.ticket_min is not none or r.ticket_max is not none %}{{ r.ticket_min|money }}–{{ r.ticket_max|money(r.ticket_currency) }}{% else %}<span class="muted small">not standardised</span>{% endif %}</td>
+  <td>{{ (r.countries or [])|join(', ') }}</td>
+  <td>{{ r.verification_status|badge }} {{ r.publication_state|badge }}<br>{{ r.availability_status|badge }}</td>
+  <td class="nowrap">{{ r.next_close|fdate }}</td>
+  <td class="nowrap small">{{ r.last_verified_at|fdate }}</td>
+  <td>{% set pid = r.product_id %}{% include "_shortlist_btn.html" %}</td>
+</tr>{% else %}<tr><td colspan="8" class="muted">No products match these filters.</td></tr>{% endfor %}
+</table></div>

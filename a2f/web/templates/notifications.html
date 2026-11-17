@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Notifications{% endblock %}
+{% block content %}
+<h1>Notifications</h1>
+<p class="sub">In-app inbox. Email and Slack delivery are not configured in this deployment.</p>
+<form method="post" action="/notifications/read"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small secondary">Mark all read</button></form>
+<div class="card table-wrap" style="padding:0;margin-top:10px"><table><tr><th></th><th>Notification</th><th>Kind</th><th>For</th><th>When</th></tr>
+{% for n in rows %}<tr {% if not n.read_at %}style="font-weight:600"{% endif %}><td>{{ n.severity|badge }}</td><td>{% set href = {'candidate':'/discovery/','source':'/sources/','product':'/products/','institution':'/institutions/'}.get(n.entity_type) %}
+{% if href %}<a href="{{ href }}{{ n.entity_id }}">{{ n.title }}</a>{% else %}{{ n.title }}{% endif %}{% if n.body %}<div class="small muted" style="font-weight:400">{{ n.body[:200] }}</div>{% endif %}</td>
+<td class="small">{{ n.kind|replace('_',' ') }}</td><td class="small">{{ n.recipient_role }}</td><td class="small nowrap">{{ n.created_at|fdate }}</td></tr>{% else %}<tr><td colspan="5" class="muted">None.</td></tr>{% endfor %}</table></div>
+{% endblock %}

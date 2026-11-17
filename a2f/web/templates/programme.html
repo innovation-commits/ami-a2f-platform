@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}{{ g.name }}{% endblock %}
+{% block content %}
+<p class="small"><a href="/programmes">← Programme views</a></p>
+<h1>{{ g.name }}</h1><p class="sub">{{ g.description or '' }}</p>
+{% if g.is_historical %}<div class="notice">Historical programme named in legacy data. It is kept as a provenance tag. Products linked to it are listed below; they remain part of the master catalogue.</div>
+{% else %}<p class="small">Saved filter: <span class="mono">{{ spec }}</span> · {{ rows|length }} products currently match.</p>
+<div class="card table-wrap" style="padding:0"><table><tr><th>Product</th><th>Institution</th><th>Countries</th><th>Status</th></tr>
+{% for r in rows %}<tr><td><a href="/products/{{ r.product_id }}">{{ r.name }}</a>{% if r.is_demo %} <span class="badge b-demo">DEMO</span>{% endif %}</td><td>{{ r.institution }}</td><td>{{ (r.countries or [])|join(', ') }}</td><td>{{ r.verification_status|badge }} {{ r.availability_status|badge }}</td></tr>
+{% else %}<tr><td colspan="4" class="muted">No published products match yet.</td></tr>{% endfor %}</table></div>{% endif %}
+{% if curated %}<h2>Linked products</h2><div class="card"><table>{% for c in curated %}<tr><td><a href="/products/{{ c.product_id }}">{{ c.name }}</a></td><td>{{ c.institution }}</td><td>{{ c.relation|replace('_',' ') }}</td><td>{{ c.verification_status|badge }}</td></tr>{% endfor %}</table></div>{% endif %}
+{% endblock %}

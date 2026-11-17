@@ -1,0 +1,61 @@
+# Provisional decisions taken during the build. Each needs approval by the named role. Loaded by `a2f.cli seed-decisions`.
+- topic: Programme in product identity
+  decision: Programme is never a column of product identity. Programmes are saved views (filters) or optional historical_use links.
+  rationale: PRD v2 §7 overrides V0 'Program = CORE'.
+  owner_role: A2F product owner
+  status: approved
+- topic: Legacy 'open' statuses
+  decision: All Kenya workbook statuses import as availability 'unknown' with the original label kept as text.
+  rationale: PRD v2 §6, discovery rule 2. Statuses were as of 22 Sep 2026 and are not current evidence.
+  owner_role: A2F product owner
+  status: approved
+- topic: Hard exclusion threshold
+  decision: Only rules that are hard + basis 'published' + approved by a publisher can exclude an SME. Everything else returns 'verification required'.
+  rationale: PRD v2 §9 and discovery rule 6. Conservative default; prevents unreviewed or interpreted rules from disqualifying SMEs.
+  owner_role: Publisher / A2F product owner
+  status: provisional
+- topic: Four-eyes on publication
+  decision: The person who verifies a record cannot publish or approve it (admins excepted for break-glass).
+  rationale: Separation of duties for a catalogue used in advice. Admin exception should be reviewed once enough staff hold each role.
+  owner_role: AMI governance approver
+  status: provisional
+- topic: Bundled legacy rows
+  decision: Split only where the source names distinct sub-products (Hustler x3, Vuka x2, KCIC x2, TLcom x2). KDC kept as one record flagged for split research.
+  rationale: Avoids inventing product boundaries; satisfies 'one funder with several products is not collapsed'.
+  owner_role: Country verifier (Kenya)
+  status: provisional
+- topic: Age band conflict (Jiinue)
+  decision: Encoded 18–35 from Directory text (legacy SME profile used 18–34). Basis 'interpreted' until verified.
+  rationale: Workbook internal conflict.
+  owner_role: Country verifier (Kenya)
+  status: provisional
+- topic: AECF Blue Economy women criterion
+  decision: Encoded as 'women-owned or women-led' (boolean). Legacy formula's 51% women-ownership threshold is not in the source text and was dropped.
+  rationale: Do not encode thresholds the source does not state.
+  owner_role: Country verifier (Kenya)
+  status: provisional
+- topic: Currency conversion
+  decision: No automatic FX conversion in matching. Amount checks in a different currency return 'unknown'.
+  rationale: Avoids silent errors from stale rates. Revisit with an approved FX source and date.
+  owner_role: A2F product owner
+  status: provisional
+- topic: Freshness policy
+  decision: Re-verify calls every 30 days, products every 90 days, institutions every 180 days; deadlines within 45 days notify.
+  rationale: Initial values; tune by record risk after R2 pilot.
+  owner_role: A2F operations
+  status: provisional
+- topic: Triage SLA
+  decision: New crawler discoveries flagged overdue after ~2 working days untriaged.
+  rationale: PRD v2 §2 target.
+  owner_role: A2F operations
+  status: provisional
+- topic: SME profile retention
+  decision: Default 365 days, advisor can set 30–1095. Profiles visible only to the creating advisor and admins.
+  rationale: Data minimisation. Requires legal/privacy review before production (PRD v2 §11, §17).
+  owner_role: AMI governance / privacy
+  status: provisional
+- topic: Kenya funder research
+  decision: Workbook is a lead list. AMI researches funders per country from official sources; research results enter the discovery inbox as candidates and need reviewer verification and publisher approval.
+  rationale: User instruction (17 Nov 2026).
+  owner_role: Country leads / A2F operations
+  status: approved

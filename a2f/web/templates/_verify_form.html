@@ -1,0 +1,8 @@
+<details><summary class="small">Verify</summary>
+<form method="post" action="/records/{{ et }}/{{ eid }}/verify"><input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>Official URL checked</label><input type="url" name="evidence_url" required placeholder="https://">
+  <label>Exact excerpt relied on</label><textarea name="excerpt" required minlength="10"></textarea>
+  <label>Evidence type</label><select name="source_type"><option value="official_page">Official page</option><option value="official_document">Official document</option><option value="term_sheet">Term sheet</option><option value="application_form">Application form</option><option value="direct_communication">Direct communication with funder</option></select>
+  {% if et in ('product','call') %}<label>Current availability (as stated by the source)</label><select name="availability"><option value="">Leave unchanged</option><option value="open">Open</option><option value="rolling">Open (rolling / evergreen)</option><option value="upcoming">Upcoming</option><option value="closed">Closed</option><option value="unknown">Not stated</option></select>{% endif %}
+  <label>Note</label><input type="text" name="note">
+  <p><button class="btn small">Record verification</button></p></form></details>

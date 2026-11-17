@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}A2F Platform{% endblock %} · AMI A2F</title>
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/htmx.min.js" defer></script>
+</head>
+<body hx-headers='{"X-CSRF-Token": "{{ csrf }}"}'>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/">AMI A2F <small>Intelligence &amp; Matching</small></a>
+  {% if user %}
+  <nav class="main" aria-label="Main">
+    {% macro nav(href, label) %}<a href="{{ href }}" {% if path == href or (href != '/' and path.startswith(href)) %}aria-current="page"{% endif %}>{{ label }}</a>{% endmacro %}
+    {% if can('dashboard.read') %}{{ nav('/', 'Dashboard') }}{% endif %}
+    {{ nav('/explore', 'Opportunities') }}
+    {{ nav('/institutions', 'Institutions') }}
+    {% if can('match.use') %}{{ nav('/match', 'SME matching') }}{% endif %}
+    {% if can('discovery.read') %}{{ nav('/discovery', 'Discovery inbox') }}{% endif %}
+    {% if can('sources.read') %}{{ nav('/sources', 'Sources') }}{% endif %}
+    {% if can('catalogue.read_internal') %}{{ nav('/programmes', 'Programme views') }}{% endif %}
+    {% if can('admin.audit') %}{{ nav('/admin', 'Admin') }}{% endif %}
+  </nav>
+  <div class="userbox">
+    <a href="/notifications" style="color:#fff" aria-label="Notifications, {{ unread }} unread">🔔 {{ unread }}</a>
+    <span>{{ user.display_name }}</span><span class="role-pill">{{ user.role|replace('_',' ') }}</span>
+    <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button>Sign out</button></form>
+  </div>
+  {% endif %}
+</header>
+<main id="content">
+  {% if env != 'production' and user and user.is_demo %}<div class="notice demo">Demo environment. Signed in as a demo user. Records named “DEMO …” are fictional and never exported.</div>{% endif %}
+  {% for f in flashes %}<div class="flash {{ f.k }}" role="status">{{ f.m }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<footer>AMI A2F Platform v{{ app_version }} · Matching results are guidance on product fit, not a prediction or promise of financing approval.</footer>
+</body>
+</html>

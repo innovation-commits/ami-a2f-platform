@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}Compare{% endblock %}
+{% block content %}
+<h1>Compare shortlist</h1>
+{% if not rows %}<p class="muted">Shortlist products from the explorer first.</p>{% else %}
+<div class="table-wrap card"><table>
+<tr><th></th>{% for r in rows %}<th><a href="/products/{{ r.product_id }}">{{ r.name }}</a>{% if r.is_demo %} <span class="badge b-demo">DEMO</span>{% endif %}<div class="small muted">{{ r.institution }}</div></th>{% endfor %}</tr>
+<tr><td>Instrument</td>{% for r in rows %}<td>{{ r.instrument_class }} / {{ r.instrument_type|replace('_',' ') }}</td>{% endfor %}</tr>
+<tr><td>Ticket</td>{% for r in rows %}<td>{{ r.ticket_min|money }}–{{ r.ticket_max|money(r.ticket_currency) }}<div class="small muted">{{ r.ticket_note or '' }}</div></td>{% endfor %}</tr>
+<tr><td>Countries</td>{% for r in rows %}<td>{{ (r.countries or [])|join(', ') }}</td>{% endfor %}</tr>
+<tr><td>Access route</td>{% for r in rows %}<td>{{ r.access_route|replace('_',' ') }}</td>{% endfor %}</tr>
+<tr><td>Pricing</td>{% for r in rows %}<td>{{ r.pricing_note or '—' }}</td>{% endfor %}</tr>
+<tr><td>Security</td>{% for r in rows %}<td>{{ r.security_note or '—' }}</td>{% endfor %}</tr>
+<tr><td>Hard rules / application documents</td>{% for r in rows %}<td>{{ r.hard_rules }} / {{ r.app_docs }}</td>{% endfor %}</tr>
+<tr><td>Status</td>{% for r in rows %}<td>{{ r.verification_status|badge }} {{ r.availability_status|badge }}</td>{% endfor %}</tr>
+<tr><td>Last verified</td>{% for r in rows %}<td>{{ r.last_verified_at|fdate }}</td>{% endfor %}</tr>
+<tr><td>Official source</td>{% for r in rows %}<td>{% if r.official_source_url %}<a href="{{ r.official_source_url }}" rel="noopener noreferrer" target="_blank">link</a>{% endif %}</td>{% endfor %}</tr>
+</table></div>{% endif %}
+{% endblock %}

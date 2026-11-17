@@ -1,0 +1,52 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Intelligence dashboard</h1>
+<p class="sub">Catalogue health, deadlines, discovery queue and source monitoring. Demo records are excluded from these counts.</p>
+<div class="grid g4">
+  <div class="card kpi"><div class="n">{{ k.published }}</div><div class="l">Published, verified products</div></div>
+  <div class="card kpi warn"><div class="n">{{ k.unverified }}</div><div class="l">Products awaiting verification (of {{ k.total }})</div></div>
+  <div class="card kpi brand"><div class="n">{{ k.queue if k.queue is not none else '—' }}</div><div class="l">Open discovery / review items</div></div>
+  <div class="card kpi {% if k.sources_bad %}bad{% endif %}"><div class="n">{{ k.sources_bad }}</div><div class="l">Sources failing or degraded</div></div>
+</div>
+<div class="grid g2">
+  <div class="card">
+    <h2>Deadlines in the next {{ closing_days }} days</h2>
+    {% if deadlines %}<div class="table-wrap"><table><tr><th>Call</th><th>Closes</th><th>Status</th></tr>
+    {% for d in deadlines %}<tr><td>{% if d.product_id %}<a href="/products/{{ d.product_id }}#calls">{{ d.name }}</a>{% else %}{{ d.name }}{% endif %}
+      <div class="small muted">{{ d.institution }}{% if d.is_demo %} · <span class="badge b-demo">DEMO</span>{% endif %}</div></td>
+      <td class="nowrap">{{ d.closes_at|fdate }}</td><td>{{ d.application_status|badge }} {{ d.verification_status|badge }}</td></tr>{% endfor %}
+    </table></div>{% else %}<p class="muted">No dated calls closing in this window.</p>{% endif %}
+    <p class="small muted">A stated deadline on an unverified record is shown so reviewers can check it; it is not a claim that the call is open.</p>
+  </div>
+  <div class="card">
+    <h2>New discoveries awaiting review</h2>
+    {% if new_disc %}<table>{% for c in new_disc %}<tr><td><a href="/discovery/{{ c.candidate_id }}">{{ c.title or c.dname or c.candidate_id }}</a></td>
+      <td>{{ c.kind|badge }}</td><td>{{ c.status|badge }}</td></tr>{% endfor %}</table>
+    <p><a href="/discovery">Open the inbox →</a></p>{% else %}<p class="muted">Nothing waiting.</p>{% endif %}
+  </div>
+</div>
+<div class="grid g2">
+  <div class="card">
+    <h2>Country coverage</h2>
+    <table><tr><th>Country</th><th class="right">Institutions</th><th class="right">Products</th><th class="right">Published</th></tr>
+    {% for c in coverage %}<tr><td><a href="/explore?country={{ c.iso2 }}">{{ c.name }}</a>{% if c.in_scope %} <span class="badge b-brand">AMI scope</span>{% endif %}</td>
+      <td class="right">{{ c.institutions }}</td><td class="right">{{ c.products }}</td><td class="right">{{ c.published }}</td></tr>{% endfor %}</table>
+    <p class="small muted">Multi-country products count once per country. Countries with no rows need research (see backlog in docs).</p>
+  </div>
+  <div class="card">
+    <h2>Source health</h2>
+    {% if sources %}<table>{% for s in sources %}<tr><td><a href="/sources/{{ s.source_id }}">{{ s.name }}</a>
+      {% if s.last_error %}<div class="small muted">{{ s.last_error[:120] }}</div>{% endif %}</td><td>{{ s.health|badge }}</td>
+      <td class="small nowrap">{{ s.last_success_at|fdate }}</td></tr>{% endfor %}</table>
+    {% else %}<p class="muted">No sources are active yet. Sources imported from the legacy workbook are registered but inactive until an admin approves them.</p>{% endif %}
+  </div>
+</div>
+<div class="grid g2">
+  <div class="card"><h2>Catalogue by state</h2>
+    <table><tr><th>Verification</th><th>Publication</th><th class="right">Products</th></tr>
+    {% for r in by_status %}<tr><td>{{ r.verification_status|badge }}</td><td>{{ r.publication_state|badge }}</td><td class="right">{{ r.n }}</td></tr>{% endfor %}</table></div>
+  <div class="card"><h2>Recent notifications</h2>
+    {% for n in notes %}<div class="small" style="margin-bottom:6px">{{ n.severity|badge }} {{ n.title }} <span class="muted">· {{ n.created_at|fdate }}</span></div>{% else %}<p class="muted">None.</p>{% endfor %}
+    <p><a href="/notifications">All notifications →</a></p></div>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+PASS  dashboard renders KPIs
+PASS  explorer lists Kenya products
+PASS  htmx filter narrows to grants
+PASS  unverified product shows warning
+PASS  legacy open label retained but not asserted
+PASS  match shows eligible & ready (DEMO growth loan)
+PASS  match shows documents-missing outcome
+PASS  match shows ineligible with collateral reason
+PASS  legacy records only pending verification
+PASS  disclaimer present
+PASS  advisor page had no JS errors
+PASS  source created inactive and unapproved
+PASS  crawl run succeeded
+PASS  candidate approved and applied
+PASS  diff shows 2027-01-15 -> 2027-01-31
+PASS  published record unchanged until approval
+PASS  reconciliation shows needs_review rows
+PASS  external viewer blocked from discovery inbox
+PASS  external viewer sees no unpublished or demo products
+PASS  mobile: no horizontal page overflow

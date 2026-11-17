@@ -1,0 +1,54 @@
+{% extends "base.html" %}{% block title %}Admin{% endblock %}
+{% block content %}
+<h1>Admin and governance</h1>
+<div class="tabs">{% for t, l in [('users','Users & roles'),('taxonomies','Taxonomies & countries'),('dictionary','Field dictionary'),('audit','Audit log'),('imports','Imports & reconciliation'),('decisions','Decisions')] %}
+{% if t != 'users' or can('admin.users') %}<a href="/admin?tab={{ t }}" {% if tab == t %}aria-current="page"{% endif %}>{{ l }}</a>{% endif %}{% endfor %}</div>
+<div class="card">
+{% if tab == 'users' %}
+  <h2 style="margin-top:0">Users</h2>
+  <div class="table-wrap"><table><tr><th>User</th><th>Role</th><th>Active</th><th>Last login</th><th></th></tr>
+  {% for u in users %}<tr><td>{{ u.display_name }}<div class="small muted">{{ u.email }} · {{ u.user_id }}{% if u.is_demo %} · demo{% endif %}</div></td><td>{{ u.role }}</td><td>{{ u.active }}</td><td class="small">{{ u.last_login_at|fdate }}</td>
+  <td><form method="post" action="/admin/users/{{ u.user_id }}/update" class="small"><input type="hidden" name="csrf" value="{{ csrf }}"><select name="role" aria-label="Role">{% for r in roles %}<option {% if r == u.role %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+  <select name="active" aria-label="Active"><option value="on" {% if u.active %}selected{% endif %}>active</option><option value="off" {% if not u.active %}selected{% endif %}>disabled</option></select><button class="btn small secondary">Save</button></form></td></tr>{% endfor %}</table></div>
+  <h3>Add user</h3><form method="post" action="/admin/users" class="filters"><input type="hidden" name="csrf" value="{{ csrf }}">
+  <div><label>Email</label><input type="email" name="email" required></div><div><label>Name</label><input type="text" name="name" required></div>
+  <div><label>Role</label><select name="role">{% for r in roles %}<option>{{ r }}</option>{% endfor %}</select></div><div><label>Initial password (12+)</label><input type="password" name="password" minlength="12" required></div>
+  <div><button class="btn">Create</button></div></form>
+  <h3>Permission matrix (enforced on the server)</h3>
+  <div class="table-wrap"><table class="small"><tr><th>Capability</th>{% for r in roles %}<th>{{ r|replace('_',' ') }}</th>{% endfor %}</tr>
+  {% for cap, rs in matrix.items() %}<tr><td class="mono">{{ cap }}</td>{% for r in roles %}<td>{{ '✓' if r in rs else '' }}</td>{% endfor %}</tr>{% endfor %}</table></div>
+  <h3>API keys (integrations)</h3>
+  {% for k in keys %}<div class="small">{{ k.key_id }} · {{ k.label }} · {{ k.role }} · {{ k.created_at|fdate }} {% if k.revoked_at %}<span class="badge b-muted">revoked</span>{% else %}
+   <form class="inline" method="post" action="/admin/api-keys/{{ k.key_id }}/revoke"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small danger">Revoke</button></form>{% endif %}</div>{% endfor %}
+  <form method="post" action="/admin/api-keys" class="filters"><input type="hidden" name="csrf" value="{{ csrf }}"><div><label>Label</label><input type="text" name="label" required></div>
+  <div><label>Role</label><select name="role"><option>external_viewer</option><option>advisor</option><option>analyst</option></select></div><div><button class="btn small">Create key</button></div></form>
+{% elif tab == 'taxonomies' %}
+  <div class="tabs">{% for t in taxes %}<a href="/admin?tab=taxonomies&t={{ t.taxonomy }}" {% if sel == t.taxonomy %}aria-current="page"{% endif %}>{{ t.label }}</a>{% endfor %}</div>
+  <table class="small"><tr><th>Code</th><th>Label</th><th>Parent</th><th>Active</th></tr>{% for t in terms %}<tr><td class="mono">{{ t.code }}</td><td>{{ t.label }}</td><td class="mono">{{ t.parent_code or '' }}</td><td>{{ t.active }}</td></tr>{% endfor %}</table>
+  {% if can('admin.taxonomy') %}<h3>Add or rename a term in “{{ sel }}”</h3><form method="post" action="/admin/taxonomies/{{ sel }}" class="filters"><input type="hidden" name="csrf" value="{{ csrf }}">
+  <div><label>Code</label><input type="text" name="code" required></div><div><label>Label</label><input type="text" name="label" required></div><div><label>Parent (optional)</label><input type="text" name="parent"></div><div><button class="btn small">Save term</button></div></form>
+  <h3>Add a country to scope</h3><form method="post" action="/admin/countries" class="filters"><input type="hidden" name="csrf" value="{{ csrf }}">
+  <div><label>ISO2</label><input type="text" name="iso2" maxlength="2" required></div><div><label>Name</label><input type="text" name="name" required></div><div><label>Currency</label><input type="text" name="currency" maxlength="3"></div><div><label>Region</label><input type="text" name="region"></div><div><button class="btn small">Add country</button></div></form>{% endif %}
+{% elif tab == 'dictionary' %}
+  <h2 style="margin-top:0">SME attribute dictionary</h2><p class="small muted">Fields rules and the match form can use. V0 section maps each attribute to the six V0 domains (A Context, B Institution &amp; product, C Matchability, D Eligibility, E Targeting, F Notes).</p>
+  <table class="small"><tr><th>Code</th><th>Label</th><th>Type</th><th>Taxonomy</th><th>Sensitivity</th><th>V0</th></tr>{% for a in attrs %}<tr><td class="mono">{{ a.code }}</td><td>{{ a.label }}</td><td>{{ a.data_type }}</td><td>{{ a.taxonomy or '' }}</td><td>{{ a.sensitivity }}</td><td>{{ a.v0_section }}</td></tr>{% endfor %}</table>
+  <h2>Catalogue columns</h2><table class="small"><tr><th>Table</th><th>Column</th><th>Type</th><th>Nullable</th></tr>{% for c in columns %}<tr><td>{{ c.table_name }}</td><td class="mono">{{ c.column_name }}</td><td>{{ c.data_type }}</td><td>{{ c.is_nullable }}</td></tr>{% endfor %}</table>
+{% elif tab == 'audit' %}
+  <form method="get" class="filters"><input type="hidden" name="tab" value="audit"><div class="wide"><label>Filter (action, entity ID or actor)</label><input type="text" name="q" value="{{ q }}"></div><div><button class="btn small">Filter</button></div></form>
+  <div class="table-wrap"><table class="small"><tr><th>When</th><th>Actor</th><th>Action</th><th>Entity</th><th>Detail</th></tr>{% for a in audit %}<tr><td class="nowrap">{{ a.at }}</td><td>{{ a.actor }} <span class="muted">({{ a.actor_role }})</span></td><td class="mono">{{ a.action }}</td><td class="mono">{{ a.entity_type or '' }} {{ a.entity_id or '' }}</td><td class="mono">{{ (a.detail|string)[:160] }}</td></tr>{% endfor %}</table></div>
+  <p class="small muted">The audit log is append-only for the application's database role.</p>
+{% elif tab == 'imports' %}
+  <h2 style="margin-top:0">Reconciliation by file and sheet</h2>
+  <table class="small"><tr><th>File</th><th>Sheet</th><th>Disposition</th><th class="right">Rows</th></tr>{% for r in recon %}<tr><td>{{ r.file_name }}</td><td>{{ r.sheet_name }}</td><td>{{ r.disposition|badge }}</td><td class="right">{{ r.n }}</td></tr>{% endfor %}</table>
+  <h3>Batches</h3>{% for b in batches %}<div class="small">{{ b.batch_id }} · {{ b.file_name }} · {{ b.status|badge }} · {{ b.started_at|fdate }} · sha256 <span class="mono">{{ b.file_sha256[:12] }}…</span></div>{% endfor %}
+  {% if can('admin.import') %}<h3>Import a workbook</h3><form method="post" action="/admin/import" enctype="multipart/form-data"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="file" name="file" accept=".xlsx,.xlsm" required> <button class="btn small">Import (read-only, idempotent)</button></form>{% endif %}
+  <h3>Ledger</h3><div class="tabs">{% for d in ['needs_review','failed','excluded','merged','split','imported','all'] %}<a href="/admin?tab=imports&disposition={{ d }}" {% if disposition == d %}aria-current="page"{% endif %}>{{ d|replace('_',' ') }}</a>{% endfor %}</div>
+  <div class="table-wrap"><table class="small"><tr><th>File / sheet / row</th><th>Kind</th><th>Disposition</th><th>Reason</th><th>Targets</th><th>Original</th></tr>
+  {% for l in ledger %}<tr><td>{{ l.file_name[:28] }}<br>{{ l.sheet_name }} · <strong>{{ l.row_ref }}</strong></td><td>{{ l.record_kind }}</td><td>{{ l.disposition|badge }}</td><td>{{ l.reason or '' }}</td><td class="mono">{{ l.target_refs|join(' ') }}</td>
+  <td><details><summary>view</summary><pre class="mono" style="white-space:pre-wrap;max-width:420px">{{ l.original|tojson(indent=1) }}</pre></details></td></tr>{% else %}<tr><td colspan="6" class="muted">No rows with this disposition.</td></tr>{% endfor %}</table></div>
+{% elif tab == 'decisions' %}
+  <h2 style="margin-top:0">Decision register</h2>
+  <table class="small"><tr><th>ID</th><th>Topic</th><th>Decision</th><th>Status</th><th>Owner</th></tr>{% for d in decisions %}<tr><td>{{ d.decision_id }}</td><td>{{ d.topic }}</td><td>{{ d.decision }}<div class="muted">{{ d.rationale or '' }}</div></td><td>{{ d.status|badge }}</td><td>{{ d.owner_role or '' }}</td></tr>{% else %}<tr><td colspan="5" class="muted">None.</td></tr>{% endfor %}</table>
+{% endif %}
+</div>
+{% endblock %}
