@@ -1,18 +1,37 @@
-{% extends "base.html" %}{% block title %}Institutions{% endblock %}
+{% extends "base.html" %}{% block title %}Funders{% endblock %}
 {% block content %}
-<h1>Institution directory</h1>
-<p class="sub">Canonical institutions. One institution can offer many products and calls, in several countries.</p>
+<h1>Funder <span class="accent">directory</span></h1>
+<p class="sub">Funders and investors grouped by country. Funders active in several countries are listed under <strong>Pan-African and regional</strong>, and also appear when you pick a country where they operate.</p>
 {% if can('catalogue.edit') %}<p><a class="btn small" href="/edit/institution/new">Add funder</a></p>{% endif %}
+<nav class="chips" aria-label="Filter by country">
+  <a href="/institutions{{ ('?q=' ~ q) if q else '' }}" {% if not view %}aria-current="page"{% endif %}>All countries <span>{{ total }}</span></a>
+  {% for c, n, k in chips %}<a href="/institutions?view={{ c }}{{ ('&q=' ~ q) if q else '' }}" {% if view == c %}aria-current="page"{% endif %}>{{ n }} <span>{{ k }}</span></a>{% endfor %}
+  <a href="/institutions?view=multi{{ ('&q=' ~ q) if q else '' }}" {% if view == 'multi' %}aria-current="page"{% endif %}>Pan-African &amp; regional <span>{{ n_multi }}</span></a>
+</nav>
 <form class="card filters" method="get">
-  <div class="wide"><label for="q">Name</label><input id="q" type="text" name="q" value="{{ q }}"></div>
+  <input type="hidden" name="view" value="{{ view }}">
+  <div class="wide"><label for="q">Search by name</label><input id="q" type="text" name="q" value="{{ q }}"></div>
   <div><label for="type">Type</label><select id="type" name="type"><option value="">Any</option>{% for t in types %}<option value="{{ t.code }}" {% if itype == t.code %}selected{% endif %}>{{ t.label }}</option>{% endfor %}</select></div>
-  <div><label for="country">Country</label><select id="country" name="country"><option value="">Any</option>{% for c in countries %}<option value="{{ c.iso2 }}" {% if country == c.iso2 %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
   <div><button class="btn">Filter</button></div>
 </form>
+{% macro funder_table(rows, show_countries) %}
 <div class="card table-wrap" style="padding:0"><table>
-<tr><th>Institution</th><th>Type</th><th class="right">Products</th><th class="right">Calls</th><th>Product countries</th><th>Status</th></tr>
-{% for i in rows %}<tr><td><a href="/institutions/{{ i.institution_id }}"><strong>{{ i.display_name }}</strong></a>{% if i.is_demo %} <span class="badge b-demo">DEMO</span>{% endif %}<div class="small muted">{{ i.institution_id }}</div></td>
-<td>{{ i.institution_type|replace('_',' ') }}</td><td class="right">{{ i.products }}</td><td class="right">{{ i.calls }}</td><td>{{ (i.countries or [])|join(', ') }}</td>
-<td>{{ i.verification_status|badge }} {{ i.publication_state|badge }}{% if i.operating_status == 'inactive' %} <span class="badge b-bad">Inactive</span>{% endif %}</td></tr>{% else %}<tr><td colspan="6" class="muted">None.</td></tr>{% endfor %}
+<tr><th>Funder</th><th>Type</th><th>Website</th><th class="right">Products</th>{% if show_countries %}<th>Operates in</th>{% endif %}<th>Status</th></tr>
+{% for i in rows %}<tr>
+  <td><a href="/institutions/{{ i.institution_id }}"><strong>{{ i.display_name }}</strong></a>{% if i.is_demo %} <span class="badge b-demo">DEMO</span>{% endif %}</td>
+  <td class="small">{{ i.type_label or i.institution_type|replace('_',' ') }}</td>
+  <td class="small">{% if i.homepage_url %}<a href="{{ i.homepage_url }}" target="_blank" rel="noopener noreferrer">{{ i.homepage_url|replace('https://','')|replace('http://','')|replace('www.','')|trim('/') }} ↗</a>{% else %}<span class="muted">not yet found</span>{% endif %}</td>
+  <td class="right">{{ i.products }}</td>
+  {% if show_countries %}<td class="small">{{ i.scope_label }}{% if i.countries %}: {{ i.countries|join(', ') }}{% endif %}</td>{% endif %}
+  <td>{{ i.verification_status|badge }}{% if i.operating_status == 'inactive' %} <span class="badge b-bad">Inactive</span>{% endif %}</td>
+</tr>{% endfor %}
 </table></div>
+{% endmacro %}
+{% for c, n, rows in groups %}
+  <div class="section-title"><h2>{{ n }} <span class="muted small">· {{ rows|length }} national funder{{ '' if rows|length == 1 else 's' }}</span></h2>
+    {% if not view %}<a href="/institutions?view={{ c }}">Only {{ n }} →</a>{% endif %}</div>
+  {% if rows %}{{ funder_table(rows, False) }}{% else %}<p class="muted">No national funders recorded for {{ n }} yet.</p>{% endif %}
+{% endfor %}
+<div class="section-title"><h2>Pan-African <span class="accent">&amp; regional</span>{% if view and view != 'multi' %} <span class="muted small">· active in {{ names.get(view, view) }}</span>{% endif %}</h2></div>
+{% if multi %}{{ funder_table(multi, True) }}{% else %}<p class="muted">None recorded{% if view and view != 'multi' %} for this country{% endif %} yet.</p>{% endif %}
 {% endblock %}

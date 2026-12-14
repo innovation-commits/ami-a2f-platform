@@ -26,7 +26,8 @@ FIELDS = {
         ("legal_name", "Legal name", "text", None, False),
         ("aliases", "Other names (comma separated)", "list", None, False),
         ("institution_type", "Institution type", "enum", "institution_type", True),
-        ("hq_country", "Headquarters country", "country", None, False),
+        ("hq_country", "Home country (for national funders)", "country", None, False),
+        ("geographic_scope", "Geographic scope", "enum", "geographic_scope", False),
         ("homepage_url", "Official website", "url", None, True),
         ("contact_public", "Public contact route", "text", None, False),
         ("contact_internal", "Internal contact (AMI only)", "text", None, False),
@@ -146,6 +147,8 @@ def save_record(db: DB, etype: str, eid: str | None, values: dict, rationale: st
             raise WorkflowError("choose at least one country where the product is offered")
     if not values.get("name" if etype != "institution" else "display_name"):
         raise WorkflowError("a name is required")
+    if etype == "institution" and not values.get("geographic_scope"):
+        values["geographic_scope"] = "national"
 
     if eid is None:
         params = {c: values[c] for c in cols}

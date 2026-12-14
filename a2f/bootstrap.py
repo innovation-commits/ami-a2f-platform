@@ -72,6 +72,10 @@ def run_bootstrap() -> dict:
                 imports.append({"file": f.name, "skipped": bool(r.get("skipped")), "batch_id": r.get("batch_id")})
             out["imports"] = imports
 
+            from a2f.reference.enrichment import apply_enrichment
+            with system_session(owner=True) as db:
+                out["enrichment"] = apply_enrichment(db)
+
             if not s.is_production and s.demo_password:
                 from a2f.cli import cmd_seed_demo_users
                 from a2f.demo import seed_demo_catalogue

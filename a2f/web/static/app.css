@@ -138,3 +138,10 @@ footer .flogo { height: 22px; display: block; margin: 0 auto 8px; }
   .statstrip { grid-template-columns: repeat(2, minmax(0, 1fr)); } .steps, .trust { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) { .hero .search { flex-direction: column; } .hero .search button { padding: 10px; } .bar-row { grid-template-columns: 110px 1fr 30px; } }
+/* country chips on the funder directory */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+.chips a { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 99px; border: 1px solid var(--line); background: #fff;
+  color: var(--ink); text-decoration: none; font-size: .88rem; }
+.chips a span { background: #e3f1f1; color: var(--ami-teal-deep); border-radius: 99px; padding: 0 7px; font-size: .78rem; font-weight: 600; }
+.chips a[aria-current="page"] { background: var(--ami-teal); color: #fff; border-color: var(--ami-teal); }
+.chips a[aria-current="page"] span { background: rgba(255,255,255,.25); color: #fff; }

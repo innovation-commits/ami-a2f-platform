@@ -1,0 +1,75 @@
+# Institution enrichment from web research (14 December 2026).
+# Method: web search results only (titles, URLs, snippets). Funder pages could not be opened from the build environment,
+# so every value here is a lead for a reviewer, stored as evidence type 'web_search_lead'. Nothing here verifies a record.
+# Applied idempotently by `a2f.cli enrich` and by the bootstrap. Existing websites are never overwritten: a differing
+# result is added to the notes instead. Countries are added to institution coverage only for countries in the platform.
+observed_at: "2026-12-14"
+entries:
+  # ---------------- Uganda (field-mapping providers)
+  - {match: Stanbic Bank Uganda, website: "https://www.stanbicbank.co.ug", evidence: "https://www.stanbicbank.co.ug/uganda/personal", confidence: high, note: "Part of Standard Bank Group (Stanbic Uganda Holdings)."}
+  - {match: Finance Trust Bank, website: "https://www.financetrust.co.ug", evidence: "https://www.financetrust.co.ug/about-us/board-of-directors/", confidence: high, note: "Search results report a Bank of Uganda direction to move from Tier I bank to Tier II credit institution by 31 Mar 2026, and a 2024 agreement for Access Bank to buy 80% (completion not confirmed). Verify."}
+  - {match: Centenary Bank, website: "https://www.centenarybank.co.ug", evidence: "https://www.centenarybank.co.ug/about", confidence: high}
+  - {match: KCB Bank Uganda, website: "https://ug.kcbgroup.com", evidence: "https://ug.kcbgroup.com/about-us", confidence: high, note: "Uganda subsidiary of KCB Group."}
+  - {match: dfcu Bank, website: "https://www.dfcugroup.com", evidence: "https://dfcugroup.com/about-us/", confidence: high, note: "Group site; dfcu Bank is a subsidiary of dfcu Limited."}
+  - {match: PostBank Uganda, website: "https://www.pearlbank.co.ug", evidence: "https://www.pearlbank.co.ug/bank-of-uganda-grants-operating-license-to-pearl-bank/", confidence: high,
+     aliases: ["Pearl Bank Uganda"], note: "Search results report a rebrand to Pearl Bank Uganda Ltd (Bank of Uganda licence, Nov 2025). Name kept as in AMI field data until a reviewer confirms."}
+  - {match: United Bank for Africa Uganda, website: "https://www.ubauganda.com", evidence: "https://ubauganda.com/about-uba-uganda", confidence: high}
+  - {match: Equity Bank Uganda, website: "https://equitygroupholdings.com/ug/", evidence: "https://equitygroupholdings.com/ug/", confidence: high}
+  - {match: Opportunity Bank Uganda, website: "https://opportunitybank.co.ug", evidence: "https://opportunitybank.co.ug/our-journey/", confidence: high}
+  - {match: Diamond Trust Bank Uganda, website: "https://dtbu.dtbafrica.com", evidence: "https://dtbu.dtbafrica.com/about", confidence: high}
+  - {match: DukHill Microfinance, website: null, confidence: low, aliases: ["Duckhill Microfinance Limited"],
+     note: "Search results spell it 'Duckhill Microfinance Limited' (Tier 4 non-deposit MFI, HQ Mbale, lends to civil servants and pensioners). No official website found."}
+  - {match: Pride Microfinance, website: "https://www.pridebank.co.ug", evidence: "https://www.pridebank.co.ug/about-us/", confidence: high, aliases: ["Pride Bank"],
+     note: "Search results report Pride Microfinance became Pride Bank Ltd (Tier II credit institution) in April 2025. Verify name."}
+  - {match: Microfinance Support Centre, website: "https://www.msc.co.ug", evidence: "https://www.msc.co.ug/download/6/reports/2881/the-microfinance-support-centre-limited-annual-report-2023-2024.pdf", confidence: high}
+  - {match: Bugadde Cooperative, website: null, confidence: low, note: "Possibly Bugadde SACCOS (HQ Mayuge District, branch in Butaleja) per a news result. No official website found."}
+  - {match: "Doho Farmers' SACCO", website: null, confidence: low, note: "Search results describe a SACCO serving Doho Irrigation Scheme rice farmers (head office Nampologoma, Mazimasa). No official website found."}
+  - {match: Sebei SACCO, website: null, confidence: low, note: "Possibly 'Sebei Farmers' SACCO' (Kapchorwa, Kween, Bulambuli). No official website found."}
+  - {match: Bulambuli Exodus Women Entrepreneurs SACCO, website: null, confidence: low, note: "No search results for this name. No website found."}
+  - {match: Ballona Ventures, website: null, confidence: low, note: "No search results for 'Ballona Ventures'. The nearest name found (Balloon Ventures) is not confirmed to be the same lender. Check the name with the field team."}
+  - {match: BRAC Uganda, website: "https://www.bracugandabankltd.com", evidence: "https://www.bracugandabankltd.com/about-brac-uganda/", confidence: high, aliases: ["BRAC Uganda Bank Ltd"],
+     note: "Search results report BRAC Uganda Bank Ltd has been a Tier II credit institution since 2019."}
+  - {match: Platinum Credit, website: "https://platinumcredit.co.ug", evidence: "https://platinumcredit.co.ug/about-5/", confidence: high, note: "Tier 4 microfinance company regulated by UMRA; part of Platcorp Group."}
+  # ---------------- Ghana (V0 / CapPlus)
+  - {match: Opportunity International, website: "https://opportunityghana.com", evidence: "https://opportunityghana.com/about/", confidence: high,
+     aliases: ["Opportunity International Savings and Loans"], type: savings_and_loans, note: "Opportunity International Savings and Loans (OISL), Ghana."}
+  - {match: Sinapi Aba Savings & Loans, website: "https://sinapiaba.com", evidence: "https://sinapiaba.com/about-sinapi-aba", confidence: high, type: savings_and_loans}
+  - {match: Ahantaman Rural Bank, website: "https://ahantamanbank.com.gh", evidence: "https://ahantamanbank.com.gh/about-us/", confidence: high, type: rural_community_bank,
+     aliases: ["Ahantaman Community Bank PLC"], note: "Its site uses both 'Rural Bank' and 'Community Bank'; the name may have changed."}
+  - {match: AKR Bank, website: "https://www.akrbank.com", evidence: "https://www.akrbank.com/media-center/our-news/akr-bank-posts-40-percent-profit-despite-covid-19-challenges", confidence: medium,
+     type: rural_community_bank, aliases: ["Atwima Kwanwoma Rural Bank"], note: "Search results show 'AKR Bank' is the brand of Atwima Kwanwoma Rural Bank PLC (Ashanti). Check this is the bank meant in the CapPlus list."}
+  - {match: Pan African Savings & Loans, website: "https://panafricansl.com", evidence: "https://www.bog.gov.gh/supervision-regulation/register-of-licensed-institutions/savings-loans/", confidence: high,
+     type: savings_and_loans, note: "Formerly EB-Accion Savings & Loans; Bank of Ghana register lists this website."}
+  # ---------------- Kenya directory funders (website check + geographic scope)
+  - {match: WIDU.africa, website: "https://widu.africa", evidence: "https://widu.africa/", confidence: high, scope: pan_african, countries: [KE, GH, ET],
+     countries_note: "Grants in about 9-10 African countries incl. Cameroon, Côte d'Ivoire, Ethiopia, Gambia, Ghana, Kenya, Mali, Senegal, Togo, Tunisia", scope_source: "https://widu.africa/faqs"}
+  - {match: develoPPP Ventures (BMZ programme), website: "https://www.developpp.de", evidence: "https://www.developpp.de/en/funding-programme/startups/", confidence: high, scope: pan_african, countries: [KE, NG, RW, ZA, TZ, GH],
+     countries_note: "Current call: Egypt, Kenya, Nigeria, Rwanda, South Africa, Tanzania; earlier calls also Ghana and Côte d'Ivoire", scope_source: "https://www.developpp.de/en/application/ventures/"}
+  - {match: Tony Elumelu Foundation, website: "https://www.tonyelumelufoundation.org", evidence: "https://www.tonyelumelufoundation.org/about-us", confidence: high, scope: pan_african,
+     countries: [KE, GH, UG, RW, NG, ZA, TZ, ET], countries_note: "All 54 African countries", scope_source: "https://tonyelumelufoundation.org/"}
+  - {match: Mastercard Foundation, website: "https://mastercardfdn.org", evidence: "https://mastercardfdn.org/en/about-us/", confidence: high, scope: global, countries: [KE, GH, NG, UG, ET, RW],
+     countries_note: "Canada plus many African countries; country programmes incl. Ghana, Kenya, Nigeria, Uganda, Ethiopia, Rwanda, Senegal", scope_source: "https://mastercardfdn.org/en/where-we-work/"}
+  - {match: HEVA Fund, website: "https://www.hevafund.com", evidence: "https://www.hevafund.com/about-heva", confidence: high, scope: pan_african, countries: [KE, UG, RW, TZ],
+     countries_note: "Site cites activity across 14 African and Indian Ocean countries; historically East Africa", scope_source: "https://www.hevafund.com/",
+     note: "Scope could also be treated as regional (East Africa roots)."}
+  - {match: AECF (Africa Enterprise Challenge Fund), website: "https://www.aecfafrica.org", evidence: "https://www.aecfafrica.org/about-us/our-story", confidence: high, scope: pan_african,
+     countries_note: "26 sub-Saharan African countries in total; 16 in active programmes (2025 annual report)", scope_source: "https://www.aecfafrica.org/impact"}
+  - {match: Kenya Climate Innovation Center, website: "https://www.kenyacic.org", evidence: "https://www.kenyacic.org/en/about", confidence: high, scope: national}
+  - {match: Kenya Climate Ventures, website: "https://kcv.co.ke", evidence: "https://kcv.co.ke/about-us/", confidence: high, scope: national}
+  - {match: Root Capital, website: "https://rootcapital.org", evidence: "https://rootcapital.org/our-approach/where-we-work/", confidence: high, scope: global, countries: [GH, KE, UG, RW],
+     countries_note: "Latin America, Africa (Ghana, Kenya, Uganda, Rwanda, DRC) and Indonesia", scope_source: "https://rootcapital.org/our-approach/where-we-work/"}
+  - {match: GroFin, website: "https://www.grofin.com", evidence: "https://www.grofin.com/about-grofin/", confidence: high, scope: global, countries: [KE, UG, TZ, RW, NG, GH],
+     countries_note: "About 14 countries in Africa and the Middle East (lists in results may be dated)", scope_source: "https://www.grofin.com/"}
+  - {match: Kenya Industrial Estates, website: "https://kie.co.ke", evidence: "https://kie.co.ke/about/", confidence: high, scope: national}
+  - {match: Kenya Development Corporation, website: "https://www.kdc.go.ke", evidence: "https://www.kdc.go.ke/node/55", confidence: high, scope: national}
+  - {match: Youth Enterprise Development Fund, website: "https://www.youthfund.go.ke", evidence: "https://www.youthfund.go.ke/about-us/", confidence: high, scope: national}
+  - {match: Women Enterprise Fund, website: "https://www.wef.co.ke", evidence: "https://wef.co.ke/index.php/about-us/wef-profile/9-home", confidence: high, scope: national}
+  - {match: Uwezo Fund, website: "https://www.uwezo.go.ke", evidence: "https://uwezo.go.ke/", confidence: high, scope: national}
+  - {match: Hustler Fund (Financial Inclusion Fund), website: "https://hustlerfund.go.ke", evidence: "https://hustlerfund.go.ke/fund", confidence: high, scope: national}
+  - {match: Kenya Credit Guarantee Scheme (National Treasury), website: "https://cgs.treasury.go.ke", evidence: "https://cgs.treasury.go.ke/", confidence: high, scope: national}
+  - {match: Acumen, website: "https://acumen.org", evidence: "https://acumen.org/about-us/", confidence: high, scope: global,
+     countries_note: "About 21 countries for Patient Capital (2024): East and West Africa, India, Pakistan, Latin America, USA", scope_source: "https://acumen.org/app/uploads/2025/09/2024-Acumen-Annual-Report.pdf"}
+  - {match: Novastar Ventures, website: "https://www.novastarventures.com", evidence: "https://www.novastarventures.com/", confidence: high, scope: pan_african, countries: [KE, NG, GH],
+     countries_note: "Invests across Africa: Kenya, Nigeria, Ghana, Egypt; offices Nairobi and Lagos", scope_source: "https://techcrunch.com/2020/05/13/novastar-ventures-becomes-200m-african-vc-fund-after-108m-raise"}
+  - {match: TLcom Capital, website: "https://www.tlcomcapital.com", evidence: "https://tlcomcapital.com/about", confidence: high, scope: pan_african, countries: [NG, KE],
+     countries_note: "Africa-focused tech VC; offices in Lagos, Nairobi and London", scope_source: "https://tlcomcapital.com/about"}

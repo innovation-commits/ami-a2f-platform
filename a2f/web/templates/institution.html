@@ -7,8 +7,9 @@
 {% if can('catalogue.edit') %}<p><a class="btn small secondary" href="/edit/institution/{{ i.institution_id }}">Edit funder</a> <a class="btn small secondary" href="/edit/product/new?institution_id={{ i.institution_id }}">Add product</a> <a class="btn small secondary" href="/edit/call/new?institution_id={{ i.institution_id }}">Add call / window</a></p>{% endif %}
 <div class="layout-side"><div>
 <div class="card"><dl class="kv">
-  <dt>Homepage</dt><dd>{% if i.homepage_url %}<a href="{{ i.homepage_url }}" target="_blank" rel="noopener noreferrer">{{ i.homepage_url }}</a>{% else %}—{% endif %}</dd>
-  <dt>Headquarters</dt><dd>{{ i.hq_country or '—' }}</dd>
+  <dt>Official website</dt><dd>{% if i.homepage_url %}<a href="{{ i.homepage_url }}" target="_blank" rel="noopener noreferrer">{{ i.homepage_url }} ↗</a>{% else %}<span class="muted">Not yet found</span>{% endif %}</dd>
+  <dt>Scope</dt><dd>{{ {'national':'National','regional':'Regional','pan_african':'Pan-African','global':'Global'}.get(i.geographic_scope, i.geographic_scope) }}</dd>
+  <dt>Home country</dt><dd>{{ i.hq_country or '—' }}</dd>
   <dt>Institution footprint</dt><dd>{% for c in coverage %}{{ c.name }}{% if not loop.last %}, {% endif %}{% else %}Not recorded{% endfor %}</dd>
   <dt>Public contact</dt><dd>{{ i.contact_public or '—' }}</dd>
   {% if internal and i.contact_internal %}<dt>Internal contact</dt><dd>{{ i.contact_internal }}</dd>{% endif %}

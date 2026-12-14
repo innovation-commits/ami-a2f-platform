@@ -31,6 +31,12 @@ def cmd_seed_decisions(_a):
     print(f"decisions added: {n}")
 
 
+def cmd_enrich(_a):
+    from a2f.reference.enrichment import apply_enrichment
+    with system_session(owner=True) as db:
+        print(json.dumps(apply_enrichment(db)))
+
+
 def cmd_create_user(a):
     with system_session(owner=True) as db:
         uid = db.scalar("""INSERT INTO app_user(email, display_name, role, password_hash) VALUES (:e, :n, :r, :h)
@@ -114,6 +120,7 @@ def main(argv=None):
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("seed-reference").set_defaults(f=cmd_seed_reference)
     sub.add_parser("seed-decisions").set_defaults(f=cmd_seed_decisions)
+    sub.add_parser("enrich").set_defaults(f=cmd_enrich)
     u = sub.add_parser("create-user")
     u.add_argument("--email", required=True); u.add_argument("--name", required=True)
     u.add_argument("--role", required=True); u.add_argument("--password", required=True)

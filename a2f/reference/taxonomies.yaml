@@ -35,6 +35,13 @@ taxonomies:
       crowdfunding_platform: Crowdfunding / diaspora platform
       intermediary_network: Intermediary / partner network
       other: Other
+  geographic_scope:
+    label: Geographic scope
+    terms:
+      national: National (one country)
+      regional: Regional (several countries in one region)
+      pan_african: Pan-African (several African regions)
+      global: Global (also outside Africa)
   instrument_class:
     label: Instrument class
     terms:

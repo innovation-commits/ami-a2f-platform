@@ -302,24 +302,51 @@ def _back(etype, eid, db):
     return f"/products/{pid}#calls" if pid else f"/institutions/{db.scalar('SELECT institution_id FROM opportunity_call WHERE call_id = :c', c=eid)}"
 
 
+SCOPE_LABEL = {"national": "National", "regional": "Regional", "pan_african": "Pan-African", "global": "Global"}
+
+
 @router.get("/institutions")
 def institutions(request: Request, user=Depends(require("catalogue.read_published")), db: DB = Depends(get_db)):
+    """Funder directory grouped by country, with multi-country (regional / pan-African / global) funders in their own group.
+    view = '' (all, grouped) | ISO2 country (that country's funders plus multi-country funders active there) | 'multi'."""
     q = request.query_params.get("q", "")
-    country = request.query_params.get("country", "")
+    view = request.query_params.get("view", "") or request.query_params.get("country", "")
     itype = request.query_params.get("type", "")
-    rows = db.all("""SELECT i.*, (SELECT count(*) FROM finance_product p WHERE p.institution_id = i.institution_id) AS products,
-                        (SELECT count(*) FROM opportunity_call c WHERE c.institution_id = i.institution_id) AS calls,
-                        (SELECT array_agg(DISTINCT pc.country_iso2) FROM finance_product p JOIN product_coverage pc USING (product_id)
-                         WHERE p.institution_id = i.institution_id) AS countries
-                     FROM institution i WHERE i.merged_into IS NULL
-                       AND (:q = '' OR i.display_name ILIKE '%' || :q || '%')
+    rows = db.all("""SELECT i.institution_id, i.display_name, i.institution_type, i.homepage_url, i.hq_country, i.geographic_scope,
+                            i.verification_status, i.publication_state, i.operating_status, i.is_demo, t.label AS type_label,
+                        (SELECT count(*) FROM finance_product p WHERE p.institution_id = i.institution_id) AS products,
+                        (SELECT array_agg(DISTINCT c ORDER BY c) FROM (
+                            SELECT ic.country_iso2 AS c FROM institution_coverage ic WHERE ic.institution_id = i.institution_id
+                            UNION SELECT pc.country_iso2 FROM finance_product p JOIN product_coverage pc USING (product_id)
+                                  WHERE p.institution_id = i.institution_id) x) AS countries
+                     FROM institution i LEFT JOIN taxonomy_term t ON t.taxonomy = 'institution_type' AND t.code = i.institution_type
+                     WHERE i.merged_into IS NULL
+                       AND (:q = '' OR i.display_name ILIKE '%' || :q || '%' OR array_to_string(i.aliases, ' ') ILIKE '%' || :q || '%')
                        AND (:t = '' OR i.institution_type = :t)
-                       AND (:c = '' OR EXISTS (SELECT 1 FROM institution_coverage ic WHERE ic.institution_id = i.institution_id AND ic.country_iso2 = :c)
-                            OR EXISTS (SELECT 1 FROM finance_product p JOIN product_coverage pc USING (product_id) WHERE p.institution_id = i.institution_id AND pc.country_iso2 = :c))
                        AND (:demo OR NOT i.is_demo)
-                     ORDER BY i.display_name""", q=q, t=itype, c=country, demo=bool(request.query_params.get("include_demo")))
-    return render(request, "institutions.html", dict(rows=rows, q=q, country=country, itype=itype,
-                                                      types=taxonomy(db, "institution_type"), countries=db.all("SELECT iso2, name FROM country ORDER BY name")))
+                     ORDER BY i.display_name""", q=q, t=itype, demo=bool(request.query_params.get("include_demo")))
+    names = {c["iso2"]: c["name"] for c in db.all("SELECT iso2, name FROM country")}
+    national: dict[str, list] = {}
+    multi = []
+    for r in rows:
+        r["countries"] = r["countries"] or []
+        r["scope_label"] = SCOPE_LABEL.get(r["geographic_scope"], r["geographic_scope"])
+        if r["geographic_scope"] != "national":
+            multi.append(r)
+        else:
+            home = r["hq_country"] or (r["countries"][0] if len(r["countries"]) == 1 else "")
+            national.setdefault(home, []).append(r)
+    chips = sorted(((c, names.get(c, "Country not recorded"), len(v)) for c, v in national.items()), key=lambda x: (-x[2], x[1]))
+    if view == "multi":
+        groups = []
+    elif view:
+        groups = [(view, names.get(view, view), national.get(view, []))]
+        multi = [r for r in multi if view in r["countries"]]
+    else:
+        groups = [(c, n, national[c]) for c, n, _ in chips]
+    return render(request, "institutions.html", dict(groups=groups, multi=multi, chips=chips, total=len(rows), q=q, view=view,
+                                                      itype=itype, n_multi=sum(1 for r in rows if r["geographic_scope"] != "national"),
+                                                      types=taxonomy(db, "institution_type"), names=names))
 
 
 @router.get("/institutions/{iid}")
