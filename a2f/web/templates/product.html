@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% block title %}{{ p.name }}{% endblock %}
 {% block content %}
-<p class="small"><a href="/explore">← Opportunities</a> · <a href="/institutions/{{ p.institution_id }}">{{ p.institution }}</a></p>
+<p class="small"><a href="/explore">← Products</a> · <a href="/institutions/{{ p.institution_id }}">{{ p.institution }}</a></p>
 <h1>{{ p.name }} {% if p.is_demo %}<span class="badge b-demo">DEMO</span>{% endif %}</h1>
 <p class="sub">{{ p.product_id }} · version {{ p.version }} · {{ p.verification_status|badge }} {{ p.publication_state|badge }} {{ p.availability_status|badge }}</p>
 {% if p.verification_status != 'verified' %}<div class="notice"><strong>Not verified.</strong> These details come from {{ 'a legacy workbook' if lineage else 'an unreviewed source' }} and have not been checked against a current official source. Do not tell an SME this opportunity is open. {{ p.availability_note or '' }}</div>{% endif %}

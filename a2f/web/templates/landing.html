@@ -4,7 +4,7 @@
 <section class="hero" aria-labelledby="hero-title">
   <div>
     <div class="eyebrow">African Management Institute · Access to Finance</div>
-    <h1 id="hero-title">One place to find, check and match finance for growing African businesses</h1>
+    <h1 id="hero-title">One place to find, check and match <span class="accent">finance for growing African businesses</span></h1>
     <p class="lead">AMI's Access to Finance database brings together lenders, investors, grant funds and guarantee schemes, with their products, eligibility rules, required documents and application windows, so our teams can point entrepreneurs to finance that fits.</p>
     <form class="search" method="get" action="/explore" role="search">
       <label class="skip" for="hero-q">Search the database</label>
@@ -32,7 +32,7 @@
   <div class="stat"><div class="n">{{ s.calls }}</div><div class="l">Funding calls tracked</div></div>
 </div>
 
-<div class="section-title"><h2>What's inside</h2></div>
+<div class="section-title"><h2>What's <span class="accent">inside</span></h2></div>
 <div class="tiles">
 {% for c in s.by_class if c.n %}
   <a class="tile" href="/explore?instrument_class={{ c.code }}"><div class="icon ic-{{ c.code }}" aria-hidden="true">{{ icons.get(c.code, '•') }}</div>
@@ -47,18 +47,18 @@
   </div>
   <div class="card"><h2 style="margin-top:0">By sector</h2>
     {% set mx = (s.by_sector|map(attribute='n')|max) if s.by_sector else 1 %}
-    {% for c in s.by_sector %}<div class="bar-row"><a href="/explore?sector={{ c.code }}">{{ c.label }}</a><div class="bar"><span style="width:{{ (100 * c.n / mx)|round|int }}%;background:var(--ami-burgundy)"></span></div><span class="right">{{ c.n }}</span></div>{% endfor %}
+    {% for c in s.by_sector %}<div class="bar-row"><a href="/explore?sector={{ c.code }}">{{ c.label }}</a><div class="bar"><span style="width:{{ (100 * c.n / mx)|round|int }}%;background:var(--ami-teal-bright)"></span></div><span class="right">{{ c.n }}</span></div>{% endfor %}
   </div>
 </div>
 
-<div class="section-title"><h2>How AMI teams use it</h2></div>
+<div class="section-title"><h2>How AMI teams <span class="accent">use it</span></h2></div>
 <div class="steps">
   <div class="step"><div class="num">1</div><h3>Find finance</h3><p class="small">Search loans, grants, equity, guarantees and blended finance by country, sector, stage, amount and target group.</p></div>
   <div class="step"><div class="num">2</div><h3>Match an entrepreneur</h3><p class="small">Enter a business profile and see which options it qualifies for, rule by rule, with the documents it still needs.</p></div>
   <div class="step"><div class="num">3</div><h3>Stay current</h3><p class="small">Funder pages added for monitoring are checked on a schedule. New calls and changed deadlines go to a reviewer before anyone relies on them.</p></div>
 </div>
 
-<div class="section-title"><h2>Why you can trust a record</h2></div>
+<div class="section-title"><h2>Why you can <span class="accent">trust a record</span></h2></div>
 <div class="trust">
   <div><h3>Source on every fact</h3><p class="small" style="margin:0">Each product links to the funder's own page and shows when AMI last checked it.</p></div>
   <div><h3>Checked before it's published</h3><p class="small" style="margin:0">A reviewer verifies against the official source, and a second person approves publication.</p></div>

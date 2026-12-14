@@ -32,7 +32,7 @@ def test_signed_in_home_lists_funders(clean_db):
     c = TestClient(create_app(), follow_redirects=False)
     c.post("/login", data={"email": "advisor@demo.a2f.local", "password": "test-demo-password-123"})
     r = c.get("/")
-    assert r.status_code == 200 and "Find finance that fits" in r.text
+    assert r.status_code == 200 and "Find finance" in r.text
     assert re.search(r"HEVA Fund|Kenya Industrial Estates|Uwezo Fund", r.text)
     assert c.get("/dashboard").status_code == 200
 

@@ -4,7 +4,7 @@
 <section class="hero hero-mini" aria-labelledby="home-title">
   <div>
     <div class="eyebrow">AMI Access to Finance database</div>
-    <h1 id="home-title" style="font-size:1.6rem">Find finance that fits</h1>
+    <h1 id="home-title" style="font-size:1.6rem">Find finance <span class="accent">that fits</span></h1>
     <form class="search" method="get" action="/explore" role="search" style="max-width:720px">
       <label class="skip" for="home-q">Search</label>
       <input id="home-q" type="search" name="q" placeholder="Search funders, products or keywords">
@@ -27,7 +27,7 @@
 </div>
 {% if s.verified == 0 %}<div class="notice small">None of the records has been verified against a current official source yet. Treat every status as "check before advising"; reviewers can verify records from each product page.</div>{% endif %}
 
-<div class="section-title"><h2>Browse by type of finance</h2><a href="/explore">All products →</a></div>
+<div class="section-title"><h2>Browse by <span class="accent">type of finance</span></h2><a href="/explore">All products →</a></div>
 <div class="tiles">
 {% for c in s.by_class if c.n %}
   <a class="tile" href="/explore?instrument_class={{ c.code }}"><div class="icon ic-{{ c.code }}" aria-hidden="true">{{ icons.get(c.code, '•') }}</div>
@@ -42,7 +42,7 @@
   </div>
   <div class="card"><h2 style="margin-top:0">By sector</h2>
     {% set mx = (s.by_sector|map(attribute='n')|max) if s.by_sector else 1 %}
-    {% for c in s.by_sector %}<div class="bar-row"><a href="/explore?sector={{ c.code }}">{{ c.label }}</a><div class="bar"><span style="width:{{ (100 * c.n / mx)|round|int }}%;background:var(--ami-burgundy)"></span></div><span class="right">{{ c.n }}</span></div>{% endfor %}
+    {% for c in s.by_sector %}<div class="bar-row"><a href="/explore?sector={{ c.code }}">{{ c.label }}</a><div class="bar"><span style="width:{{ (100 * c.n / mx)|round|int }}%;background:var(--ami-teal-bright)"></span></div><span class="right">{{ c.n }}</span></div>{% endfor %}
   </div>
   <div class="card"><h2 style="margin-top:0">Who it targets</h2>
     {% set mx = (s.by_target|map(attribute='n')|max) if s.by_target else 1 %}
@@ -66,7 +66,7 @@
   </div>
   <div class="card"><h2 style="margin-top:0">Types of provider</h2>
     {% set mx = (s.by_type|map(attribute='n')|max) if s.by_type else 1 %}
-    {% for c in s.by_type %}<div class="bar-row"><a href="/institutions?type={{ c.code }}">{{ c.label }}</a><div class="bar"><span style="width:{{ (100 * c.n / mx)|round|int }}%;background:#5b6770"></span></div><span class="right">{{ c.n }}</span></div>{% endfor %}
+    {% for c in s.by_type %}<div class="bar-row"><a href="/institutions?type={{ c.code }}">{{ c.label }}</a><div class="bar"><span style="width:{{ (100 * c.n / mx)|round|int }}%;background:var(--ami-teal-deep)"></span></div><span class="right">{{ c.n }}</span></div>{% endfor %}
   </div>
 </div>
 {% endblock %}
