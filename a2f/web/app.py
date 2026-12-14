@@ -37,7 +37,9 @@ def create_app() -> FastAPI:
     async def _login(request: Request, exc):
         if is_api(request):
             return JSONResponse({"detail": "authentication required"}, 401)
-        return RedirectResponse(f"/login?next={request.url.path}", 303)
+        from urllib.parse import quote
+        nxt = request.url.path + (f"?{request.url.query}" if request.url.query else "")
+        return RedirectResponse(f"/login?next={quote(nxt, safe='')}", 303)
 
     @app.exception_handler(Forbidden)
     async def _forbidden(request: Request, exc):

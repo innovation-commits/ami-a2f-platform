@@ -13,7 +13,7 @@ from a2f.auth import can
 from a2f.config import get_settings
 from a2f.db import DB
 from a2f.governance import workflow as wf
-from a2f.web.core import check_csrf, flash, get_db, render, require, require_user
+from a2f.web.core import check_csrf, current_user, flash, get_db, render, require, require_user
 
 router = APIRouter()
 
@@ -25,7 +25,66 @@ def taxonomy(db: DB, tax: str) -> list[dict]:
     return db.all("SELECT code, label FROM taxonomy_term WHERE taxonomy = :t AND active ORDER BY sort_order, label", t=tax)
 
 
+def catalogue_stats(include_demo: bool = False) -> dict:
+    """Aggregate counts for the landing and home pages. Aggregates only: no record-level data."""
+    from a2f.db import system_session
+    demo = "" if include_demo else "AND NOT p.is_demo"
+    with system_session() as db:
+        k = db.one(f"""SELECT count(DISTINCT p.product_id) AS products,
+                              count(DISTINCT p.institution_id) AS institutions,
+                              count(DISTINCT p.product_id) FILTER (WHERE p.verification_status = 'verified') AS verified,
+                              count(DISTINCT pc.country_iso2) AS countries
+                       FROM finance_product p LEFT JOIN product_coverage pc USING (product_id)
+                       WHERE p.publication_state NOT IN ('retired','superseded') {demo}""")
+        k["institutions"] = db.scalar("SELECT count(*) FROM institution WHERE NOT is_demo AND merged_into IS NULL")
+        k["calls"] = db.scalar("SELECT count(*) FROM opportunity_call WHERE NOT is_demo")
+        k["by_class"] = db.all(f"""SELECT t.code, t.label, count(p.product_id) AS n FROM taxonomy_term t
+                                   LEFT JOIN finance_product p ON p.instrument_class = t.code AND p.publication_state NOT IN ('retired','superseded') {demo}
+                                   WHERE t.taxonomy = 'instrument_class' GROUP BY t.code, t.label, t.sort_order ORDER BY t.sort_order""")
+        k["by_country"] = db.all(f"""SELECT c.iso2, c.name, count(DISTINCT p.product_id) AS n, count(DISTINCT p.institution_id) AS inst
+                                     FROM product_coverage pc JOIN finance_product p USING (product_id) JOIN country c ON c.iso2 = pc.country_iso2
+                                     WHERE p.publication_state NOT IN ('retired','superseded') {demo}
+                                     GROUP BY c.iso2, c.name ORDER BY n DESC, c.name""")
+        k["by_sector"] = db.all(f"""SELECT t.code, t.label, count(*) AS n FROM finance_product p, unnest(p.sectors) s(code)
+                                    JOIN taxonomy_term t ON t.taxonomy = 'sector' AND t.code = s.code
+                                    WHERE p.publication_state NOT IN ('retired','superseded') {demo}
+                                    GROUP BY t.code, t.label ORDER BY n DESC LIMIT 10""")
+        k["by_type"] = db.all("""SELECT t.code, t.label, count(i.institution_id) AS n FROM institution i
+                                 JOIN taxonomy_term t ON t.taxonomy = 'institution_type' AND t.code = i.institution_type
+                                 WHERE NOT i.is_demo AND i.merged_into IS NULL GROUP BY t.code, t.label ORDER BY n DESC LIMIT 8""")
+        k["by_target"] = db.all(f"""SELECT t.code, t.label, count(*) AS n FROM finance_product p, unnest(p.target_groups) g(code)
+                                    JOIN taxonomy_term t ON t.taxonomy = 'target_group' AND t.code = g.code
+                                    WHERE p.publication_state NOT IN ('retired','superseded') {demo}
+                                    GROUP BY t.code, t.label ORDER BY n DESC LIMIT 8""")
+    return k
+
+
 @router.get("/")
+def home(request: Request):
+    """Public landing page for visitors; directory home for signed-in AMI staff."""
+    user = current_user(request)
+    stats = catalogue_stats()
+    if not user:
+        return render(request, "landing.html", {"s": stats})
+    from a2f.auth import can
+    from a2f.db import session
+    with session(user["role"], user["user_id"]) as db:
+        recent = db.all("""SELECT i.institution_id, i.display_name, i.institution_type, i.verification_status, t.label AS type_label,
+                              (SELECT count(*) FROM finance_product p WHERE p.institution_id = i.institution_id) AS products,
+                              (SELECT array_agg(DISTINCT pc.country_iso2) FROM finance_product p JOIN product_coverage pc USING (product_id)
+                               WHERE p.institution_id = i.institution_id) AS countries
+                           FROM institution i LEFT JOIN taxonomy_term t ON t.taxonomy = 'institution_type' AND t.code = i.institution_type
+                           WHERE NOT i.is_demo AND i.merged_into IS NULL ORDER BY i.updated_at DESC, i.display_name LIMIT 8""")
+        deadlines = db.all("""SELECT c.call_id, c.name, c.closes_at, c.application_status, c.verification_status, c.product_id,
+                                 i.display_name AS institution
+                              FROM opportunity_call c JOIN institution i USING (institution_id)
+                              WHERE NOT c.is_demo AND c.closes_at >= current_date ORDER BY c.closes_at LIMIT 6""")
+        queue = db.scalar("SELECT count(*) FROM discovery_candidate WHERE status IN ('discovered','triaged','needs_verification','verified')") \
+            if can(user["role"], "discovery.read") else None
+    return render(request, "home.html", {"s": stats, "recent": recent, "deadlines": deadlines, "queue": queue})
+
+
+@router.get("/dashboard")
 def dashboard(request: Request, user=Depends(require("dashboard.read")), db: DB = Depends(get_db)):
     s = get_settings()
     today = date.today()

@@ -31,6 +31,7 @@ function worker() { execSync('. .venv/bin/activate && python -W ignore -m a2f.cl
 
   // 1. Advisor: dashboard, explorer, product detail
   let p = await as('advisor');
+  await p.goto(B + '/dashboard');
   await shot(p, '01_dashboard');
   check('dashboard renders KPIs', await p.locator('.kpi').count() >= 4);
   await p.goto(B + '/explore?country=KE&include_demo=1');
@@ -139,7 +140,7 @@ function worker() { execSync('. .venv/bin/activate && python -W ignore -m a2f.cl
   check('reconciliation shows needs_review rows', (await a.textContent('main')).includes('URL conflict'));
   await a.goto(B + '/admin?tab=users');
   await shot(a, '10_admin_roles_matrix');
-  await a.goto(B + '/');
+  await a.goto(B + '/dashboard');
   await shot(a, '11_dashboard_admin_after_flow');
 
   // 7. External viewer cannot see internal data

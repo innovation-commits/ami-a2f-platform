@@ -1,0 +1,68 @@
+{% extends "base.html" %}{% block title %}Access to Finance database{% endblock %}
+{% block content %}
+{% set icons = {'debt':'L','grant':'G','equity':'E','guarantee':'Gu','hybrid':'B','non_financial':'S'} %}
+<section class="hero" aria-labelledby="hero-title">
+  <div>
+    <div class="eyebrow">African Management Institute · Access to Finance</div>
+    <h1 id="hero-title">One place to find, check and match finance for growing African businesses</h1>
+    <p class="lead">AMI's Access to Finance database brings together lenders, investors, grant funds and guarantee schemes, with their products, eligibility rules, required documents and application windows, so our teams can point entrepreneurs to finance that fits.</p>
+    <form class="search" method="get" action="/explore" role="search">
+      <label class="skip" for="hero-q">Search the database</label>
+      <input id="hero-q" type="search" name="q" placeholder="Search funders, products or keywords, e.g. women, agribusiness, KES">
+      <button type="submit">Search</button>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Sign in</h2>
+    <p class="small muted" style="margin-top:0">For AMI staff and approved partners.</p>
+    <form method="post" action="/login">
+      <input type="hidden" name="next" value="/">
+      <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required>
+      <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required>
+      <p><button class="btn" type="submit" style="width:100%">Sign in</button></p>
+    </form>
+    <p class="small muted" style="margin-bottom:0">No account yet? Ask the A2F platform administrator.</p>
+  </div>
+</section>
+
+<div class="statstrip" aria-label="Database at a glance">
+  <div class="stat"><div class="n">{{ s.institutions }}</div><div class="l">Finance providers</div></div>
+  <div class="stat"><div class="n">{{ s.products }}</div><div class="l">Finance products</div></div>
+  <div class="stat"><div class="n">{{ s.countries }}</div><div class="l">Countries covered</div></div>
+  <div class="stat"><div class="n">{{ s.calls }}</div><div class="l">Funding calls tracked</div></div>
+</div>
+
+<div class="section-title"><h2>What's inside</h2></div>
+<div class="tiles">
+{% for c in s.by_class if c.n %}
+  <a class="tile" href="/explore?instrument_class={{ c.code }}"><div class="icon ic-{{ c.code }}" aria-hidden="true">{{ icons.get(c.code, '•') }}</div>
+    <div class="t">{{ c.label }}</div><div class="c">{{ c.n }} product{{ '' if c.n == 1 else 's' }}</div></a>
+{% endfor %}
+</div>
+
+<div class="grid g2" style="margin-top:14px">
+  <div class="card"><h2 style="margin-top:0">By country</h2>
+    {% set mx = (s.by_country|map(attribute='n')|max) if s.by_country else 1 %}
+    {% for c in s.by_country %}<div class="bar-row"><a href="/explore?country={{ c.iso2 }}">{{ c.name }}</a><div class="bar"><span style="width:{{ (100 * c.n / mx)|round|int }}%"></span></div><span class="right">{{ c.n }}</span></div>{% endfor %}
+  </div>
+  <div class="card"><h2 style="margin-top:0">By sector</h2>
+    {% set mx = (s.by_sector|map(attribute='n')|max) if s.by_sector else 1 %}
+    {% for c in s.by_sector %}<div class="bar-row"><a href="/explore?sector={{ c.code }}">{{ c.label }}</a><div class="bar"><span style="width:{{ (100 * c.n / mx)|round|int }}%;background:var(--ami-burgundy)"></span></div><span class="right">{{ c.n }}</span></div>{% endfor %}
+  </div>
+</div>
+
+<div class="section-title"><h2>How AMI teams use it</h2></div>
+<div class="steps">
+  <div class="step"><div class="num">1</div><h3>Find finance</h3><p class="small">Search loans, grants, equity, guarantees and blended finance by country, sector, stage, amount and target group.</p></div>
+  <div class="step"><div class="num">2</div><h3>Match an entrepreneur</h3><p class="small">Enter a business profile and see which options it qualifies for, rule by rule, with the documents it still needs.</p></div>
+  <div class="step"><div class="num">3</div><h3>Stay current</h3><p class="small">Funder pages added for monitoring are checked on a schedule. New calls and changed deadlines go to a reviewer before anyone relies on them.</p></div>
+</div>
+
+<div class="section-title"><h2>Why you can trust a record</h2></div>
+<div class="trust">
+  <div><h3>Source on every fact</h3><p class="small" style="margin:0">Each product links to the funder's own page and shows when AMI last checked it.</p></div>
+  <div><h3>Checked before it's published</h3><p class="small" style="margin:0">A reviewer verifies against the official source, and a second person approves publication.</p></div>
+  <div><h3>Honest about gaps</h3><p class="small" style="margin:0">Unknown answers are never treated as a pass, and an old "open" label is never shown as a live call.</p></div>
+</div>
+{% if s.verified == 0 %}<p class="small muted" style="margin-top:12px">The {{ s.products }} products currently listed come from AMI's existing research and are awaiting verification against funders' official sources.</p>{% endif %}
+{% endblock %}

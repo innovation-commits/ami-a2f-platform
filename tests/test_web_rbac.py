@@ -40,7 +40,7 @@ def test_wrong_password_rejected(clean_db):
     from a2f.web.app import create_app
     c = TestClient(create_app(), follow_redirects=False)
     c.post("/login", data={"email": "admin@demo.a2f.local", "password": "wrong"})
-    assert c.get("/").status_code == 303
+    assert c.get("/dashboard").status_code == 303
 
 
 @pytest.mark.parametrize("role", ["analyst", "advisor", "reviewer", "external_viewer"])
@@ -82,3 +82,15 @@ def test_reviewer_then_publisher_flow(client_for, product):
     assert feed["count"] == 1 and feed["items"][0]["product_id"] == product
     ext = client_for("external_viewer")
     assert ext.get(f"/products/{product}").status_code == 200
+
+
+def test_user_can_change_own_password(client_for):
+    c = client_for("advisor")
+    bad = c.post("/account/password", data={"csrf": c.csrf, "current": "wrong", "new": "a-new-password-123", "confirm": "a-new-password-123"})
+    assert bad.status_code == 303
+    ok = c.post("/account/password", data={"csrf": c.csrf, "current": PW, "new": "a-new-password-123", "confirm": "a-new-password-123"})
+    assert ok.status_code == 303
+    from a2f.web.app import create_app
+    c2 = TestClient(create_app(), follow_redirects=False)
+    c2.post("/login", data={"email": "advisor@demo.a2f.local", "password": "a-new-password-123"})
+    assert c2.get("/dashboard").status_code == 200

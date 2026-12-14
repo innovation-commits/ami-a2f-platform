@@ -45,8 +45,6 @@ def login(request: Request, email: str = Form(...), password: str = Form(...), n
     request.session.clear()
     request.session["uid"] = u["user_id"]
     dest = next if next.startswith("/") and not next.startswith("//") else "/"
-    if u["role"] == "external_viewer" and dest == "/":
-        dest = "/explore"
     return RedirectResponse(dest, 303)
 
 
@@ -323,3 +321,30 @@ def notifications(request: Request, user=Depends(require_user), db: DB = Depends
 def notifications_read(request: Request, user=Depends(require_user), db: DB = Depends(get_db)):
     db.exec("UPDATE notification SET read_at = now() WHERE read_at IS NULL AND (recipient_role IN (:r, 'all') OR :r = 'admin')", r=user["role"])
     return RedirectResponse("/notifications", 303)
+
+
+# ---------------------------------------------------------------- own account
+@router.get("/account")
+def account(request: Request, user=Depends(require_user)):
+    return render(request, "account.html", {})
+
+
+@router.post("/account/password", dependencies=[Depends(check_csrf)])
+def change_password(request: Request, current: str = Form(...), new: str = Form(...), confirm: str = Form(...),
+                    user=Depends(require_user)):
+    from a2f.auth import hash_password
+    if user.get("api"):
+        raise wf.Forbidden("API keys have no password")
+    if new != confirm or len(new) < 12:
+        flash(request, "The new passwords must match and be at least 12 characters.", "err")
+        return RedirectResponse("/account", 303)
+    with system_session() as db:
+        row = db.one("SELECT password_hash FROM app_user WHERE user_id = :u", u=user["user_id"])
+        if not row or not verify_password(row["password_hash"], current):
+            flash(request, "Your current password is not correct.", "err")
+            return RedirectResponse("/account", 303)
+        db.exec("UPDATE app_user SET password_hash = :h WHERE user_id = :u", h=hash_password(new), u=user["user_id"])
+        db.exec("INSERT INTO audit_log(actor, actor_role, action, entity_type, entity_id) VALUES (:u, :r, 'user.password_change', 'app_user', :u)",
+                u=user["user_id"], r=user["role"])
+    flash(request, "Password changed.")
+    return RedirectResponse("/account", 303)

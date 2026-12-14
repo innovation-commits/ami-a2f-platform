@@ -1,0 +1,72 @@
+{% extends "base.html" %}{% block title %}Home{% endblock %}
+{% block content %}
+{% set icons = {'debt':'L','grant':'G','equity':'E','guarantee':'Gu','hybrid':'B','non_financial':'S'} %}
+<section class="hero hero-mini" aria-labelledby="home-title">
+  <div>
+    <div class="eyebrow">AMI Access to Finance database</div>
+    <h1 id="home-title" style="font-size:1.6rem">Find finance that fits</h1>
+    <form class="search" method="get" action="/explore" role="search" style="max-width:720px">
+      <label class="skip" for="home-q">Search</label>
+      <input id="home-q" type="search" name="q" placeholder="Search funders, products or keywords">
+      <button type="submit">Search</button>
+    </form>
+    <p class="small" style="margin:10px 0 0;opacity:.9">
+      <a style="color:#fff" href="/explore">Browse all products</a> ·
+      <a style="color:#fff" href="/institutions">Funder directory</a>
+      {% if can('match.use') %} · <a style="color:#fff" href="/match">Match an SME</a>{% endif %}
+      {% if can('dashboard.read') %} · <a style="color:#fff" href="/dashboard">Operations dashboard</a>{% endif %}
+    </p>
+  </div>
+</section>
+
+<div class="statstrip">
+  <div class="stat"><div class="n">{{ s.institutions }}</div><div class="l">Finance providers</div></div>
+  <div class="stat"><div class="n">{{ s.products }}</div><div class="l">Products ({{ s.verified }} verified)</div></div>
+  <div class="stat"><div class="n">{{ s.countries }}</div><div class="l">Countries covered</div></div>
+  <div class="stat"><div class="n">{{ queue if queue is not none else s.calls }}</div><div class="l">{{ 'Items awaiting review' if queue is not none else 'Funding calls tracked' }}</div></div>
+</div>
+{% if s.verified == 0 %}<div class="notice small">None of the records has been verified against a current official source yet. Treat every status as "check before advising"; reviewers can verify records from each product page.</div>{% endif %}
+
+<div class="section-title"><h2>Browse by type of finance</h2><a href="/explore">All products →</a></div>
+<div class="tiles">
+{% for c in s.by_class if c.n %}
+  <a class="tile" href="/explore?instrument_class={{ c.code }}"><div class="icon ic-{{ c.code }}" aria-hidden="true">{{ icons.get(c.code, '•') }}</div>
+    <div class="t">{{ c.label }}</div><div class="c">{{ c.n }} product{{ '' if c.n == 1 else 's' }}</div></a>
+{% endfor %}
+</div>
+
+<div class="grid g3" style="margin-top:14px">
+  <div class="card"><h2 style="margin-top:0">By country</h2>
+    {% set mx = (s.by_country|map(attribute='n')|max) if s.by_country else 1 %}
+    {% for c in s.by_country %}<div class="bar-row"><a href="/explore?country={{ c.iso2 }}">{{ c.name }}</a><div class="bar"><span style="width:{{ (100 * c.n / mx)|round|int }}%"></span></div><span class="right">{{ c.n }}</span></div>{% endfor %}
+  </div>
+  <div class="card"><h2 style="margin-top:0">By sector</h2>
+    {% set mx = (s.by_sector|map(attribute='n')|max) if s.by_sector else 1 %}
+    {% for c in s.by_sector %}<div class="bar-row"><a href="/explore?sector={{ c.code }}">{{ c.label }}</a><div class="bar"><span style="width:{{ (100 * c.n / mx)|round|int }}%;background:var(--ami-burgundy)"></span></div><span class="right">{{ c.n }}</span></div>{% endfor %}
+  </div>
+  <div class="card"><h2 style="margin-top:0">Who it targets</h2>
+    {% set mx = (s.by_target|map(attribute='n')|max) if s.by_target else 1 %}
+    {% for c in s.by_target %}<div class="bar-row"><a href="/explore?target_group={{ c.code }}">{{ c.label }}</a><div class="bar"><span style="width:{{ (100 * c.n / mx)|round|int }}%;background:var(--ami-orange)"></span></div><span class="right">{{ c.n }}</span></div>{% endfor %}
+  </div>
+</div>
+
+<div class="section-title"><h2>Funders</h2><a href="/institutions">Full directory →</a></div>
+<div class="funder-list">
+{% for i in recent %}<a class="funder" href="/institutions/{{ i.institution_id }}"><div class="name">{{ i.display_name }}</div>
+  <div class="meta">{{ i.type_label or i.institution_type }} · {{ i.products }} product{{ '' if i.products == 1 else 's' }}{% if i.countries %} · {{ i.countries|join(', ') }}{% endif %}</div>
+  <div style="margin-top:6px">{{ i.verification_status|badge }}</div></a>{% endfor %}
+</div>
+
+<div class="grid g2" style="margin-top:14px">
+  <div class="card"><h2 style="margin-top:0">Stated deadlines coming up</h2>
+    {% for d in deadlines %}<div style="margin-bottom:8px">{% if d.product_id %}<a href="/products/{{ d.product_id }}#calls">{{ d.name }}</a>{% else %}{{ d.name }}{% endif %}
+      <div class="small muted">{{ d.institution }} · closes {{ d.closes_at|fdate }} · {{ d.verification_status|badge }}</div></div>
+    {% else %}<p class="muted small">No dated calls ahead.</p>{% endfor %}
+    <p class="small muted">A stated deadline on an unverified record must be confirmed on the funder's page.</p>
+  </div>
+  <div class="card"><h2 style="margin-top:0">Types of provider</h2>
+    {% set mx = (s.by_type|map(attribute='n')|max) if s.by_type else 1 %}
+    {% for c in s.by_type %}<div class="bar-row"><a href="/institutions?type={{ c.code }}">{{ c.label }}</a><div class="bar"><span style="width:{{ (100 * c.n / mx)|round|int }}%;background:#5b6770"></span></div><span class="right">{{ c.n }}</span></div>{% endfor %}
+  </div>
+</div>
+{% endblock %}

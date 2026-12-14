@@ -13,18 +13,19 @@
   {% if user %}
   <nav class="main" aria-label="Main">
     {% macro nav(href, label) %}<a href="{{ href }}" {% if path == href or (href != '/' and path.startswith(href)) %}aria-current="page"{% endif %}>{{ label }}</a>{% endmacro %}
-    {% if can('dashboard.read') %}{{ nav('/', 'Dashboard') }}{% endif %}
-    {{ nav('/explore', 'Opportunities') }}
-    {{ nav('/institutions', 'Institutions') }}
-    {% if can('match.use') %}{{ nav('/match', 'SME matching') }}{% endif %}
-    {% if can('discovery.read') %}{{ nav('/discovery', 'Discovery inbox') }}{% endif %}
+    {{ nav('/', 'Home') }}
+    {{ nav('/explore', 'Products') }}
+    {{ nav('/institutions', 'Funders') }}
+    {% if can('match.use') %}{{ nav('/match', 'Matching') }}{% endif %}
+    {% if can('discovery.read') %}{{ nav('/discovery', 'Inbox') }}{% endif %}
     {% if can('sources.read') %}{{ nav('/sources', 'Sources') }}{% endif %}
-    {% if can('catalogue.read_internal') %}{{ nav('/programmes', 'Programme views') }}{% endif %}
+    {% if can('catalogue.read_internal') %}{{ nav('/programmes', 'Programmes') }}{% endif %}
+    {% if can('dashboard.read') %}{{ nav('/dashboard', 'Dashboard') }}{% endif %}
     {% if can('admin.audit') %}{{ nav('/admin', 'Admin') }}{% endif %}
   </nav>
   <div class="userbox">
     <a href="/notifications" style="color:#fff" aria-label="Notifications, {{ unread }} unread">🔔 {{ unread }}</a>
-    <span>{{ user.display_name }}</span><span class="role-pill">{{ user.role|replace('_',' ') }}</span>
+    <a href="/account" style="color:#fff">{{ user.display_name }}</a><span class="role-pill">{{ user.role|replace('_',' ') }}</span>
     <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button>Sign out</button></form>
   </div>
   {% endif %}

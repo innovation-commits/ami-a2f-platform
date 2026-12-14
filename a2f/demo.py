@@ -125,3 +125,56 @@ def seed_demo_catalogue(db: DB, today: date | None = None) -> dict:
     out["programme"] = pg
     db.audit("demo.seed_catalogue", detail=out)
     return out
+
+
+def purge_demo(db: DB) -> dict:
+    """Remove every fictional DEMO record and demo user (owner role; used when switching to production).
+
+    Real records are never deleted by the platform; this touches only rows flagged is_demo, rows that belong to
+    them, and data created by demo users. History stays in audit_log.
+    """
+    q = lambda sql, **kw: [r["id"] for r in db.all(sql, **kw)]  # noqa: E731
+    ins = q("SELECT institution_id AS id FROM institution WHERE is_demo")
+    prd = q("SELECT product_id AS id FROM finance_product WHERE is_demo OR institution_id = ANY(:i)", i=ins)
+    cal = q("SELECT call_id AS id FROM opportunity_call WHERE is_demo OR institution_id = ANY(:i) OR product_id = ANY(:p)", i=ins, p=prd)
+    usr = q("SELECT user_id AS id FROM app_user WHERE is_demo")
+    sme = q("SELECT sme_profile_id AS id FROM sme_profile WHERE is_demo OR created_by = ANY(:u)", u=usr)
+    mrn = q("SELECT match_run_id AS id FROM match_run WHERE sme_profile_id = ANY(:s)", s=sme)
+    src = q("SELECT source_id AS id FROM source WHERE institution_id = ANY(:i)", i=ins)
+    cnd = q("""SELECT candidate_id AS id FROM discovery_candidate WHERE source_id = ANY(:s)
+               OR matched_entity_id = ANY(:e) OR applied_entity_id = ANY(:e)""", s=src, e=ins + cal + prd)
+    rul = q("SELECT rule_id AS id FROM eligibility_rule WHERE product_id = ANY(:p) OR call_id = ANY(:c)", p=prd, c=cal)
+    doc = q("SELECT requirement_id AS id FROM document_requirement WHERE product_id = ANY(:p) OR call_id = ANY(:c)", p=prd, c=cal)
+    ents = ins + prd + cal + rul + doc
+    n = {}
+
+    def d(table, where, **kw):
+        n[table] = n.get(table, 0) + db.exec(f"DELETE FROM {table} WHERE {where}", **kw)
+
+    d("shortlist_override", "match_run_id = ANY(:m)", m=mrn)
+    d("match_run", "match_run_id = ANY(:m)", m=mrn)
+    d("sme_profile", "sme_profile_id = ANY(:s)", s=sme)
+    d("review_event", "candidate_id = ANY(:c) OR entity_id = ANY(:e)", c=cnd, e=ents)
+    d("discovery_candidate", "candidate_id = ANY(:c)", c=cnd)
+    d("eligibility_rule", "rule_id = ANY(:r)", r=rul)
+    d("document_requirement", "requirement_id = ANY(:r)", r=doc)
+    d("evidence", "entity_id = ANY(:e) OR source_id = ANY(:s)", e=ents + cnd, s=src)
+    d("crawl_run", "source_id = ANY(:s)", s=src)
+    d("snapshot", "source_id = ANY(:s)", s=src)
+    d("source", "source_id = ANY(:s)", s=src)
+    d("opportunity_call", "call_id = ANY(:c)", c=cal)
+    d("programme_product", "product_id = ANY(:p)", p=prd)
+    d("product_coverage", "product_id = ANY(:p)", p=prd)
+    d("finance_product", "product_id = ANY(:p)", p=prd)
+    d("institution_coverage", "institution_id = ANY(:i)", i=ins)
+    d("institution", "institution_id = ANY(:i)", i=ins)
+    d("published_version", "entity_id = ANY(:e)", e=ents)
+    d("notification", "entity_id = ANY(:e)", e=ents + cnd + src)
+    d("programme", "name LIKE 'DEMO %'")
+    for table, col in (("institution", "verified_by"), ("finance_product", "verified_by"), ("opportunity_call", "verified_by"),
+                       ("evidence", "verified_by"), ("eligibility_rule", "approved_by"), ("source", "approved_by"),
+                       ("source", "owner_user_id"), ("discovery_candidate", "assigned_to"), ("api_key", "created_by")):
+        db.exec(f"UPDATE {table} SET {col} = NULL WHERE {col} = ANY(:u)", u=usr)
+    d("app_user", "user_id = ANY(:u)", u=usr)
+    db.audit("demo.purge", detail={k: v for k, v in n.items() if v})
+    return {k: v for k, v in n.items() if v}

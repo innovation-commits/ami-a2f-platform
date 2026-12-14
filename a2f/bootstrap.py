@@ -5,7 +5,8 @@ Runs with the provider's owner credentials, under a Postgres advisory lock so co
   2. alembic upgrade head
   3. reference data + decision register
   4. import the legacy workbooks in data/legacy (skipped if already imported)
-  5. demo users + DEMO catalogue, only when A2F_ENV != production and A2F_DEMO_PASSWORD is set
+  5. demo users + DEMO catalogue, only when A2F_ENV != production and A2F_DEMO_PASSWORD is set;
+     in production any earlier DEMO records and demo users are removed
   6. first admin user, when A2F_ADMIN_EMAIL and A2F_ADMIN_PASSWORD are set and no such user exists
 Every step is safe to repeat.
 """
@@ -80,6 +81,12 @@ def run_bootstrap() -> dict:
                 from a2f.governance.freshness import run_all_sweeps
                 with system_session(owner=True) as db:
                     run_all_sweeps(db)
+
+            if s.is_production:
+                from a2f.demo import purge_demo
+                with system_session(owner=True) as db:
+                    if db.scalar("SELECT count(*) FROM app_user WHERE is_demo") or db.scalar("SELECT count(*) FROM institution WHERE is_demo"):
+                        out["demo_purged"] = purge_demo(db)
 
             if s.admin_email and s.admin_password:
                 from a2f.auth import hash_password

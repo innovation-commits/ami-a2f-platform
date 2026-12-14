@@ -21,7 +21,7 @@
   <div style="margin-top:8px" class="small">
     {% if user.role != 'external_viewer' %}
     <label style="display:inline;font-weight:400"><input type="checkbox" name="published_only" value="1" {% if f.published_only %}checked{% endif %}> Published &amp; verified only</label> ·
-    <label style="display:inline;font-weight:400"><input type="checkbox" name="include_demo" value="1" {% if f.include_demo %}checked{% endif %}> Include DEMO records</label> ·
+    {% if env != 'production' %}<label style="display:inline;font-weight:400"><input type="checkbox" name="include_demo" value="1" {% if f.include_demo %}checked{% endif %}> Include DEMO records</label> ·{% endif %}
     <label style="display:inline;font-weight:400"><input type="checkbox" name="include_retired" value="1" {% if f.include_retired %}checked{% endif %}> Include retired</label> ·
     {% endif %}
     <button class="btn small" type="submit">Apply</button> <a href="/explore">Reset</a>
