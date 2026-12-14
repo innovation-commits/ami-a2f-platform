@@ -18,7 +18,7 @@ def create_app() -> FastAPI:
     app = FastAPI(title="AMI A2F Intelligence & Matching Platform", version=APP_VERSION,
                   docs_url="/api/docs", openapi_url="/api/v1/openapi.json", redoc_url=None)
     app.add_middleware(SessionMiddleware, secret_key=s.secret_key, session_cookie="a2f_session", same_site="lax",
-                       https_only=s.is_production, max_age=8 * 3600)
+                       https_only=s.secure_cookies, max_age=8 * 3600)
     app.mount("/static", StaticFiles(directory=str(Path(__file__).parent / "static")), name="static")
 
     from a2f.api.v1 import router as api
@@ -60,15 +60,47 @@ def create_app() -> FastAPI:
 
     @app.get("/healthz", include_in_schema=False)
     def healthz():
+        from a2f.bootstrap import STATE
         from a2f.db import system_session
+        boot = {k: v for k, v in STATE.items() if k in ("status", "error")}
+        try:
+            with system_session() as db:
+                q = db.one("SELECT count(*) FILTER (WHERE status = 'queued' AND run_after < now() - interval '15 minutes') AS late, "
+                           "max(finished_at) AS last_job FROM job")
+        except Exception as e:  # noqa: BLE001
+            return JSONResponse({"status": "db_unavailable", "version": APP_VERSION, "bootstrap": boot,
+                                 "error": e.__class__.__name__}, 503)
+        return {"status": "ok", "version": APP_VERSION, "bootstrap": boot, "late_jobs": q["late"],
+                "last_job_finished": str(q["last_job"])}
+
+    @app.get("/internal/cron/tick", include_in_schema=False)
+    def cron_tick(request: Request):
+        """Called by Vercel Cron (Authorization: Bearer $CRON_SECRET). Replaces the long-running worker on serverless hosts:
+        schedules due source checks and sweeps, then runs queued jobs within a time budget."""
+        import hmac
+        import os
+        import time
+        secret = os.environ.get("CRON_SECRET", "")
+        sent = request.headers.get("authorization", "")
+        if len(secret) < 16 or not hmac.compare_digest(sent, f"Bearer {secret}"):
+            return JSONResponse({"detail": "unauthorized"}, 401)
+        from a2f.db import system_session
+        from a2f.jobs import queue
+        from a2f.jobs.worker import run_pending
+        start = time.monotonic()
         with system_session() as db:
-            db.scalar("SELECT 1")
-            q = db.one("SELECT count(*) FILTER (WHERE status = 'queued' AND run_after < now() - interval '15 minutes') AS late, "
-                       "max(finished_at) AS last_job FROM job")
-        return {"status": "ok", "version": APP_VERSION, "late_jobs": q["late"], "last_job_finished": str(q["last_job"])}
+            scheduled = queue.schedule_due(db)
+        done = run_pending(f"vercel-cron:{os.environ.get('VERCEL_REGION', 'local')}", time_budget_seconds=240)
+        return {"scheduled": scheduled, "ran": len(done), "statuses": [d["status"] for d in done],
+                "seconds": round(time.monotonic() - start, 1)}
 
     @app.middleware("http")
     async def security_headers(request: Request, call_next):
+        if s.auto_bootstrap:
+            from a2f.bootstrap import ensure_bootstrapped, needs_bootstrap
+            if needs_bootstrap():
+                from starlette.concurrency import run_in_threadpool
+                await run_in_threadpool(ensure_bootstrapped)
         resp = await call_next(request)
         resp.headers.setdefault("X-Content-Type-Options", "nosniff")
         resp.headers.setdefault("X-Frame-Options", "DENY")

@@ -1,17 +1,30 @@
-"""Runtime configuration. Values come from environment variables (or a local .env file)."""
+"""Runtime configuration. Values come from environment variables (or a local .env file).
+
+On Vercel with a Marketplace Postgres (e.g. Neon) the provider injects DATABASE_URL (pooled) and
+DATABASE_URL_UNPOOLED. If A2F_DATABASE_URL / A2F_DATABASE_OWNER_URL are not set explicitly they are derived:
+  * owner URL  = DATABASE_URL_UNPOOLED (or POSTGRES_URL_NON_POOLING, or DATABASE_URL) — the provider's owner role
+  * app URL    = DATABASE_URL (pooled) with the credentials swapped for the least-privilege role a2f_app,
+                 whose password is A2F_APP_DB_PASSWORD (the bootstrap creates that role).
+"""
+import os
 from functools import lru_cache
+from urllib.parse import quote, urlsplit, urlunsplit
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ENGINE_VERSION = "match-engine/1.0.0"
-APP_VERSION = "0.1.0"
+APP_VERSION = "0.2.0"
+
+LOCAL_APP_URL = "postgresql+psycopg://a2f_app:devapp@127.0.0.1:5432/a2f"
+LOCAL_OWNER_URL = "postgresql+psycopg://a2f_owner:devowner@127.0.0.1:5432/a2f"
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="A2F_", env_file=".env", extra="ignore")
 
-    database_url: str = "postgresql+psycopg://a2f_app:devapp@127.0.0.1:5432/a2f"
-    database_owner_url: str = "postgresql+psycopg://a2f_owner:devowner@127.0.0.1:5432/a2f"
+    database_url: str = ""
+    database_owner_url: str = ""
+    app_db_password: str = ""
     secret_key: str = "dev-only-secret-change-me"
     env: str = "dev"
 
@@ -25,6 +38,9 @@ class Settings(BaseSettings):
     closing_soon_days: int = 45
 
     demo_password: str = ""
+    admin_email: str = ""
+    admin_password: str = ""
+    auto_bootstrap: bool = False
     smtp_url: str = ""
     slack_webhook_url: str = ""
 
@@ -32,10 +48,46 @@ class Settings(BaseSettings):
     def is_production(self) -> bool:
         return self.env == "production"
 
+    @property
+    def serverless(self) -> bool:
+        return bool(os.environ.get("VERCEL"))
+
+    @property
+    def secure_cookies(self) -> bool:
+        return self.is_production or self.serverless
+
+
+def sqlalchemy_url(url: str) -> str:
+    for p in ("postgres://", "postgresql://"):
+        if url.startswith(p):
+            return "postgresql+psycopg://" + url[len(p):]
+    return url
+
+
+def with_credentials(url: str, user: str, password: str) -> str:
+    parts = urlsplit(url)
+    host = parts.hostname or ""
+    if parts.port:
+        host = f"{host}:{parts.port}"
+    netloc = f"{quote(user, safe='')}:{quote(password, safe='')}@{host}"
+    return urlunsplit((parts.scheme, netloc, parts.path, parts.query, parts.fragment))
+
 
 @lru_cache
 def get_settings() -> Settings:
     s = Settings()
-    if s.is_production and s.secret_key.startswith("dev-only"):
-        raise RuntimeError("A2F_SECRET_KEY must be set in production")
+    env = os.environ
+    provider_pooled = env.get("DATABASE_URL") or env.get("POSTGRES_URL")
+    provider_owner = env.get("DATABASE_URL_UNPOOLED") or env.get("POSTGRES_URL_NON_POOLING") or provider_pooled
+    if not s.database_owner_url:
+        s.database_owner_url = sqlalchemy_url(provider_owner) if provider_owner else LOCAL_OWNER_URL
+    if not s.database_url:
+        if provider_pooled and s.app_db_password:
+            s.database_url = with_credentials(sqlalchemy_url(provider_pooled), "a2f_app", s.app_db_password)
+        else:
+            s.database_url = LOCAL_APP_URL
+    s.database_url = sqlalchemy_url(s.database_url)
+    s.database_owner_url = sqlalchemy_url(s.database_owner_url)
+    if (s.is_production or s.serverless) and s.secret_key.startswith("dev-only"):
+        raise RuntimeError("A2F_SECRET_KEY must be set")
     return s

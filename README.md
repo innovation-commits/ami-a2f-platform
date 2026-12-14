@@ -104,6 +104,7 @@ Details and parser configuration examples: [docs/operations_runbook.md](docs/ope
 - [Source audit and field crosswalk](docs/source_audit_and_crosswalk.md)
 - [Matching rule specification](docs/matching_spec.md)
 - [API contract and sample payload](docs/api_contract.md)
+- [Deploying on Vercel](docs/deploy_vercel.md)
 - [Operations runbook (SOP, RACI, deployment, backups)](docs/operations_runbook.md)
 - [User guide](docs/user_guide.md)
 - [Security and privacy notes](docs/security_privacy.md)

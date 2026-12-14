@@ -23,7 +23,12 @@ def engine(owner: bool = False) -> Engine:
     s = get_settings()
     url = s.database_owner_url if owner else s.database_url
     if url not in _engines:
-        _engines[url] = create_engine(url, pool_pre_ping=True, future=True)
+        if s.serverless:
+            # Short-lived functions behind a transaction-mode pooler: no client pool, no server-side prepared statements.
+            from sqlalchemy.pool import NullPool
+            _engines[url] = create_engine(url, poolclass=NullPool, future=True, connect_args={"prepare_threshold": None})
+        else:
+            _engines[url] = create_engine(url, pool_pre_ping=True, future=True)
     return _engines[url]
 
 

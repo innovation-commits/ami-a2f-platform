@@ -34,9 +34,12 @@ def handle_job(job: dict, fetcher=None) -> dict:
     raise ValueError(f"unknown job type {job['job_type']}")
 
 
-def run_pending(worker_id: str, fetcher=None, limit: int = 50) -> list[dict]:
+def run_pending(worker_id: str, fetcher=None, limit: int = 50, time_budget_seconds: float | None = None) -> list[dict]:
     done = []
+    started = time.monotonic()
     for _ in range(limit):
+        if time_budget_seconds is not None and time.monotonic() - started > time_budget_seconds:
+            break
         with system_session() as db:
             job = queue.claim(db, worker_id)
         if not job:
