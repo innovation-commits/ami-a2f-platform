@@ -124,8 +124,8 @@ async def import_upload(request: Request, file: UploadFile, user=Depends(require
     """Batch import of a recognised legacy workbook (read-only, idempotent). Runs with the owner role, audited."""
     from a2f.importers.workbooks import ImportError_, import_workbook
     suffix = Path(file.filename or "upload.xlsx").suffix
-    if suffix.lower() not in (".xlsx", ".xlsm"):
-        flash(request, "Upload an .xlsx or .xlsm workbook.", "err")
+    if suffix.lower() not in (".xlsx", ".xlsm", ".xls"):
+        flash(request, "Upload an .xlsx, .xlsm or .xls workbook.", "err")
         return RedirectResponse("/admin?tab=imports", 303)
     with tempfile.TemporaryDirectory() as d:
         p = Path(d) / Path(file.filename).name

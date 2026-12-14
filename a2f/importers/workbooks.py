@@ -150,6 +150,12 @@ def finish_batch(db: DB, batch_id: str, summary: dict) -> None:
 
 def import_workbook(db: DB, path: str | Path, actor: str = "importer") -> dict:
     path = Path(path)
+    if path.suffix.lower() == ".xls":
+        from a2f.importers.uganda_fsp import import_uganda_xls
+        out = import_uganda_xls(db, path, actor)
+        if out is None:
+            raise ImportError_("Unrecognised .xls layout (expected an FSP Mapping sheet)")
+        return out
     wb = openpyxl.load_workbook(path, data_only=False)
     names = set(wb.sheetnames)
     if KENYA_SHEETS <= names:

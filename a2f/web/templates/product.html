@@ -3,6 +3,7 @@
 <p class="small"><a href="/explore">← Products</a> · <a href="/institutions/{{ p.institution_id }}">{{ p.institution }}</a></p>
 <h1>{{ p.name }} {% if p.is_demo %}<span class="badge b-demo">DEMO</span>{% endif %}</h1>
 <p class="sub">{{ p.product_id }} · version {{ p.version }} · {{ p.verification_status|badge }} {{ p.publication_state|badge }} {{ p.availability_status|badge }}</p>
+{% if can('catalogue.edit') %}<p><a class="btn small secondary" href="/edit/product/{{ p.product_id }}">Edit product</a> <a class="btn small secondary" href="/edit/call/new?product_id={{ p.product_id }}">Add call / window</a></p>{% endif %}
 {% if p.verification_status != 'verified' %}<div class="notice"><strong>Not verified.</strong> These details come from {{ 'a legacy workbook' if lineage else 'an unreviewed source' }} and have not been checked against a current official source. Do not tell an SME this opportunity is open. {{ p.availability_note or '' }}</div>{% endif %}
 {% if p.is_demo %}<div class="notice demo">Fictional record used to demonstrate the platform. Not a real funder.</div>{% endif %}
 <div class="layout-side">
@@ -42,15 +43,48 @@
       <form method="post" action="/rules/{{ r.rule_id }}/reject"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="text" name="rationale" placeholder="Reason" required minlength="5"><button class="btn small danger">Reject</button></form>
       </details>{% endif %}</td>{% endif %}
   </tr>{% endfor %}</table></div>
-  {% else %}<p class="muted">No eligibility rules recorded. Matching will report “insufficient evidence”.</p>{% endif %}</div>
+  {% else %}<p class="muted">No eligibility rules recorded. Matching will report “insufficient evidence”.</p>{% endif %}
+  {% if can('catalogue.edit') %}
+  {% set live_rules = rules|rejectattr('review_state','in',['rejected','superseded'])|list %}
+  {% if live_rules %}<details class="small"><summary>Withdraw a rule</summary>
+        {% for r in live_rules %}<form method="post" action="/edit/rules/{{ r.rule_id }}/withdraw" style="margin:4px 0"><input type="hidden" name="csrf" value="{{ csrf }}">
+      {{ r.criterion_text }} <input type="text" name="rationale" placeholder="Reason" required minlength="5" style="max-width:220px;display:inline-block"> <button class="btn small danger">Withdraw</button></form>{% endfor %}</details>{% endif %}
+  <details class="small" style="margin-top:8px"><summary>Add an eligibility rule</summary>
+  <form method="post" action="/edit/product/{{ p.product_id }}/rules"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="filters">
+      <div class="wide"><label>Criterion in plain words</label><input type="text" name="criterion_text" required minlength="5" placeholder="e.g. Operating for at least 2 years"></div>
+      <div><label>SME attribute</label><select name="attribute">{% for a in attributes %}<option value="{{ a.code }}">{{ a.label }}</option>{% endfor %}</select></div>
+      <div><label>Test</label><select name="operator">{% for o, l in [('gte','at least'),('lte','at most'),('between','between'),('eq','equals'),('neq','not equal'),('in','one of'),('not_in','not one of'),('is_true','is Yes'),('is_false','is No'),('contains_any','includes any of')] %}<option value="{{ o }}">{{ l }}</option>{% endfor %}</select></div>
+      <div><label>Value(s)</label><input type="text" name="value" placeholder="2 · or 18, 35 · or code1, code2"></div>
+      <div><label>Currency (amounts)</label><input type="text" name="currency" maxlength="3"></div>
+      <div><label>Kind</label><select name="rule_kind"><option value="hard">Hard (must pass)</option><option value="soft">Soft (preference)</option></select></div>
+      <div><label>Basis</label><select name="basis"><option value="published">Published (source says exactly this)</option><option value="interpreted">Interpreted</option><option value="assumed">Assumed</option></select></div>
+      <div class="wide"><label>Source text (quote)</label><input type="text" name="source_quote"></div>
+      <div class="wide"><label>Why (logged)</label><input type="text" name="rationale" required minlength="5"></div>
+    </div>
+    <p class="muted">Codes for list values are shown in Admin → Taxonomies. New rules are drafts until a publisher approves them.</p>
+    <button class="btn small">Add rule</button></form></details>
+  {% endif %}</div>
 
-  <div class="card"><h2 style="margin-top:0">Document requirements</h2>
+  <div class="card" id="documents"><h2 style="margin-top:0">Document requirements</h2>
   <p class="small muted">Published at application · common due diligence (confirm) · stage-triggered · not stated. “Not stated” does not mean “not required”.</p>
   {% set stage_names = {'application':'Application stage','due_diligence':'Due diligence (confirm with funder)','stage_triggered':'If applicable / stage-triggered','not_stated':'Not stated by source'} %}
   {% for st in ['application','due_diligence','stage_triggered','not_stated'] %}{% set ds = docs|selectattr('stage','equalto',st)|list %}
   {% if ds %}<h3>{{ stage_names[st] }}</h3><div class="pill-list">{% for d in ds %}<span title="{{ d.note or '' }}">{{ d.label }}{% if d.mandatory %} *{% endif %}</span>{% endfor %}</div>{% endif %}{% endfor %}
   {% if not docs %}<p class="muted">None recorded.</p>{% endif %}
-  <p class="small muted">* mandatory at application. Group-level items are satisfied by any specific document in that group.</p></div>
+  <p class="small muted">* mandatory at application. Group-level items are satisfied by any specific document in that group.</p>
+  {% if can('catalogue.edit') %}<details class="small"><summary>Add or change a document requirement</summary>
+  <form method="post" action="/edit/product/{{ p.product_id }}/documents" class="filters"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="wide"><label>Document</label><select name="document_code">{% for d in doc_types %}<option value="{{ d.code }}">{{ d.label }}</option>{% endfor %}</select></div>
+    <div><label>Stage</label><select name="stage"><option value="application">Application</option><option value="due_diligence">Due diligence</option><option value="stage_triggered">If applicable</option><option value="not_stated">Not stated</option></select></div>
+    <div><label>Basis</label><select name="requirement_basis"><option value="published">Published by funder</option><option value="common_due_diligence">Common due diligence</option><option value="if_applicable">If applicable</option><option value="not_stated">Not stated</option></select></div>
+    <div><label>Mandatory at application?</label><select name="mandatory"><option value="yes">Yes</option><option value="no" selected>No</option></select></div>
+    <div class="wide"><label>Note</label><input type="text" name="note"></div>
+    <div class="wide"><label>Why (logged)</label><input type="text" name="rationale" required minlength="5"></div>
+    <div><button class="btn small">Save</button></div></form>
+  {% for d in docs if d.review_state != 'rejected' %}<form method="post" action="/edit/documents/{{ d.requirement_id }}/remove" style="margin:3px 0"><input type="hidden" name="csrf" value="{{ csrf }}">
+    {{ d.label }} ({{ d.stage|replace('_',' ') }}) <input type="text" name="rationale" placeholder="Reason" required minlength="5" style="max-width:200px;display:inline-block"> <button class="btn small danger">Remove</button></form>{% endfor %}
+  </details>{% endif %}</div>
 
   <div class="card" id="calls"><h2 style="margin-top:0">Calls and windows</h2>
   {% if calls %}<table><tr><th>Call</th><th>Opens</th><th>Closes</th><th>Status</th><th></th></tr>

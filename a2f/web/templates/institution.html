@@ -2,7 +2,9 @@
 {% block content %}
 <p class="small"><a href="/institutions">← Institutions</a></p>
 <h1>{{ i.display_name }} {% if i.is_demo %}<span class="badge b-demo">DEMO</span>{% endif %}</h1>
-<p class="sub">{{ i.institution_id }} · {{ i.type_label }} · {{ i.verification_status|badge }} {{ i.publication_state|badge }}</p>
+<p class="sub">{{ i.institution_id }} · {{ i.type_label }} · {{ i.verification_status|badge }} {{ i.publication_state|badge }}{% if i.operating_status == 'inactive' %} <span class="badge b-bad">Inactive funder</span>{% endif %}</p>
+{% if i.operating_status == 'inactive' %}<div class="notice small">Marked inactive: this funder and its products are excluded from matching, the approved feed and default search. The record is kept for history.</div>{% endif %}
+{% if can('catalogue.edit') %}<p><a class="btn small secondary" href="/edit/institution/{{ i.institution_id }}">Edit funder</a> <a class="btn small secondary" href="/edit/product/new?institution_id={{ i.institution_id }}">Add product</a> <a class="btn small secondary" href="/edit/call/new?institution_id={{ i.institution_id }}">Add call / window</a></p>{% endif %}
 <div class="layout-side"><div>
 <div class="card"><dl class="kv">
   <dt>Homepage</dt><dd>{% if i.homepage_url %}<a href="{{ i.homepage_url }}" target="_blank" rel="noopener noreferrer">{{ i.homepage_url }}</a>{% else %}—{% endif %}</dd>
@@ -23,6 +25,12 @@
 {% if can('catalogue.verify') %}<div class="card"><h2 style="margin-top:0">Verify institution</h2>{% set et='institution' %}{% set eid=i.institution_id %}{% include "_verify_form.html" %}
 {% if can('catalogue.publish') and i.verification_status == 'verified' and i.publication_state != 'published' %}{% include "_publish_form.html" %}{% endif %}</div>
 {% elif can('catalogue.publish') and i.verification_status == 'verified' and i.publication_state != 'published' %}<div class="card">{% set et='institution' %}{% set eid=i.institution_id %}{% include "_publish_form.html" %}</div>{% endif %}
+{% if can('catalogue.publish') %}<div class="card"><h2 style="margin-top:0">Funder status</h2>
+<form method="post" action="/edit/institution/{{ i.institution_id }}/activity"><input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="hidden" name="active" value="{{ 'yes' if i.operating_status == 'inactive' else 'no' }}">
+<input type="text" name="rationale" placeholder="Reason (logged)" required minlength="5">
+<button class="btn small {{ '' if i.operating_status == 'inactive' else 'danger' }}">{{ 'Mark active again' if i.operating_status == 'inactive' else 'Mark inactive' }}</button></form>
+<p class="small muted">Use "inactive" when a funder has stopped lending or investing, or no longer engages. Nothing is deleted.</p></div>{% endif %}
 {% if internal %}<div class="card"><h2 style="margin-top:0">Monitored sources</h2>{% for s in sources %}<div class="small"><a href="/sources/{{ s.source_id }}">{{ s.name }}</a> {{ s.health|badge }} {% if not s.active %}<span class="badge b-muted">inactive</span>{% endif %}</div>{% else %}<p class="small muted">None.</p>{% endfor %}</div>
 <div class="card"><h2 style="margin-top:0">Lineage</h2>{% for l in lineage %}<div class="small">{{ l.file_name }} · {{ l.sheet_name }} row {{ l.row_ref }} · {{ l.disposition|badge }}</div>{% else %}<p class="small muted">None.</p>{% endfor %}</div>
 <div class="card"><h2 style="margin-top:0">Evidence</h2>{% for e in evidence %}<div class="small">{{ e.source_type|replace('_',' ') }} · {{ e.observed_at|fdate }} · <span class="mono">{{ e.url_or_file }}</span></div>{% else %}<p class="small muted">None.</p>{% endfor %}</div>{% endif %}

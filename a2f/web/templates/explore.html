@@ -23,6 +23,7 @@
     <label style="display:inline;font-weight:400"><input type="checkbox" name="published_only" value="1" {% if f.published_only %}checked{% endif %}> Published &amp; verified only</label> ·
     {% if env != 'production' %}<label style="display:inline;font-weight:400"><input type="checkbox" name="include_demo" value="1" {% if f.include_demo %}checked{% endif %}> Include DEMO records</label> ·{% endif %}
     <label style="display:inline;font-weight:400"><input type="checkbox" name="include_retired" value="1" {% if f.include_retired %}checked{% endif %}> Include retired</label> ·
+    <label style="display:inline;font-weight:400"><input type="checkbox" name="include_inactive" value="1" {% if f.include_inactive %}checked{% endif %}> Include inactive funders</label> ·
     {% endif %}
     <button class="btn small" type="submit">Apply</button> <a href="/explore">Reset</a>
     {% if shortlist %} · <a href="/compare">Compare shortlist ({{ shortlist|length }})</a>{% endif %}

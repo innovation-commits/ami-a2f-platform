@@ -28,7 +28,7 @@ def derive_profile(attrs: dict) -> dict:
 
 def load_bundles(db: DB, scope: str = "published_only", country: str | None = None,
                  product_ids: list[str] | None = None) -> list[dict]:
-    where = ["p.publication_state NOT IN ('retired','superseded')"]
+    where = ["p.publication_state NOT IN ('retired','superseded')", "i.operating_status <> 'inactive'"]
     params: dict = {}
     if scope == "published_only":
         where.append("p.publication_state = 'published' AND p.verification_status = 'verified'")

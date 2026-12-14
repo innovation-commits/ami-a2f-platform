@@ -137,6 +137,7 @@ taxonomies:
       climate_innovators: Climate innovators
       creatives: Creative-sector businesses
       base_of_pyramid: Base-of-pyramid individuals
+      salaried_employees: Salaried / pensioned employees
   application_channel:
     label: Application channel
     multi_valued: true
@@ -157,6 +158,11 @@ taxonomies:
       KE-BLUE-ECONOMY-COUNTIES: "Kenya: AECF blue-economy focus counties (Indian Ocean and Lake Victoria corridors)"
       KE-KAKUMA-KALOBEYEI: "Kenya: Kakuma–Kalobeyei, Turkana County"
       KE-OTHER: "Kenya: other location"
+      UG-MBALE: "Uganda: Mbale City / District"
+      UG-BUTALEJA: "Uganda: Butaleja District"
+      UG-BULAMBULI: "Uganda: Bulambuli District"
+      UG-KAPCHORWA: "Uganda: Kapchorwa District"
+      UG-KWEEN: "Uganda: Kween District"
   legal_form:
     label: Legal form
     terms:

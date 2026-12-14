@@ -21,6 +21,7 @@
     {% if can('discovery.read') %}{{ nav('/discovery', 'Inbox') }}{% endif %}
     {% if can('sources.read') %}{{ nav('/sources', 'Sources') }}{% endif %}
     {% if can('catalogue.read_internal') %}{{ nav('/programmes', 'Programmes') }}{% endif %}
+    {% if can('catalogue.read_internal') %}{{ nav('/changes', 'Changes') }}{% endif %}
     {% if can('dashboard.read') %}{{ nav('/dashboard', 'Dashboard') }}{% endif %}
     {% if can('admin.audit') %}{{ nav('/admin', 'Admin') }}{% endif %}
   </nav>

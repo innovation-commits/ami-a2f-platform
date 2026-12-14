@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% block title %}{{ 'Edit' if eid else 'Add' }} {{ label }}{% endblock %}
+{% block content %}
+<p class="small">{% if parent %}<a href="/institutions/{{ parent.institution_id }}">← {{ parent.display_name }}</a>{% else %}<a href="/institutions">← Funders</a>{% endif %}</p>
+<h1>{{ 'Edit' if eid else 'Add' }} {{ label }}{% if eid %} <span class="muted small">{{ eid }}</span>{% endif %}</h1>
+<div class="notice small">Changes to key details ({% for f in fields if f[4] %}{{ f[1]|lower }}{% if not loop.last %}, {% endif %}{% endfor %}) send a verified record back for re-verification. A published record leaves the published views until it is republished. Every change is logged with your reason.</div>
+<form class="card" method="post" action="/edit/{{ etype }}/{{ eid or 'new' }}">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  {% if parent %}<input type="hidden" name="institution_id" value="{{ parent.institution_id }}">{% endif %}
+  <div class="grid g2">
+  {% for name, flabel, kind, tax, material in fields %}{% set v = rec.get(name) %}
+    <div {% if kind in ('textarea','multi','countries') %}style="grid-column:1 / -1"{% endif %}>
+      <label for="f_{{ name }}">{{ flabel }}{% if material %} <span class="badge b-brand" title="Changing this needs re-verification">key</span>{% endif %}</label>
+      {% if kind == 'textarea' %}<textarea id="f_{{ name }}" name="{{ name }}" rows="3">{{ v or '' }}</textarea>
+      {% elif kind == 'enum' %}<select id="f_{{ name }}" name="{{ name }}">{% for o in opts[name] %}<option value="{{ o.code }}" {% if v == o.code %}selected{% endif %}>{{ o.label }}{% if o.parent_code %} ({{ o.parent_code }}){% endif %}</option>{% endfor %}</select>
+      {% elif kind == 'country' %}<select id="f_{{ name }}" name="{{ name }}"><option value="">—</option>{% for o in opts[name] %}<option value="{{ o.code }}" {% if v == o.code %}selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
+      {% elif kind == 'product' %}<select id="f_{{ name }}" name="{{ name }}"><option value="">None (call not tied to one product)</option>{% for o in opts[name] %}<option value="{{ o.code }}" {% if v == o.code %}selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
+      {% elif kind in ('multi','countries') %}<div class="small" style="columns:3 200px">{% for o in opts[name] %}<label style="display:block;font-weight:400;margin:2px 0;break-inside:avoid"><input type="checkbox" name="{{ name }}" value="{{ o.code }}" {% if v and o.code in v %}checked{% endif %}> {{ o.label }}</label>{% endfor %}</div>
+      {% elif kind == 'list' %}<input id="f_{{ name }}" type="text" name="{{ name }}" value="{{ (v or [])|join(', ') }}">
+      {% elif kind == 'number' %}<input id="f_{{ name }}" type="text" inputmode="decimal" name="{{ name }}" value="{{ ('%.0f'|format(v)) if v is not none else '' }}">
+      {% elif kind == 'date' %}<input id="f_{{ name }}" type="date" name="{{ name }}" value="{{ v or '' }}">
+      {% elif kind == 'url' %}<input id="f_{{ name }}" type="url" name="{{ name }}" value="{{ v or '' }}" placeholder="https://">
+      {% else %}<input id="f_{{ name }}" type="text" name="{{ name }}" value="{{ v or '' }}" {% if kind == 'currency' %}maxlength="3" style="max-width:120px"{% endif %}>{% endif %}
+    </div>
+  {% endfor %}
+  </div>
+  <label for="rationale">Why are you making this change? (logged)</label>
+  <input id="rationale" type="text" name="rationale" required minlength="5" placeholder="e.g. Updated from the funder's website">
+  <p><button class="btn">{{ 'Save changes' if eid else 'Create draft' }}</button> <a href="javascript:history.back()">Cancel</a></p>
+</form>
+{% endblock %}

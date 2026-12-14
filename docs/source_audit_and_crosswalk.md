@@ -162,3 +162,20 @@ None of these are verified, published or marked open. The full row-level ledger 
 | V0 "Bank" for rural banks / S&Ls | `bank_unspecified` until licence category is verified |
 
 All provisional decisions are in the in-app decision register (Admin → Decisions) and `a2f/reference/decisions.yaml`.
+
+## 7. Uganda FSP field mapping (added 14 December 2026)
+
+| File | Content | Result |
+|---|---|---|
+| UPDATED_Banks_product_features - 26-11-2025.xls (stored as `data/legacy/Uganda_FSP_1_Banks_product_features_2025-11-26.xls`) | Sheet "FSP Mapping": 20 providers in Mbale City, Butaleja and Bulambuli (rice value chain) × 14 attributes (product, amount, methodology, targets, interest, repayment, term, grace, fees, penalties, restructuring, insurance, gender inclusion, risk mitigation). AMI field data; file last saved 26 Nov 2025 | 20 institutions (country UG), 26 products (Equity ×5, Pride ×2, Ballona ×2 split where the file gives separate amounts). All needs verification |
+| FSPs_Loan_Requirements.xls (stored as `…_2_Loan_requirements_2025-11-27.xls`) | Universal requirements + product-specific loan requirements for 19 providers (Sebei SACCO not included); saved 27 Nov 2025 | Stored as evidence on 25 products and in screening notes; not yet coded as document rules |
+| Both files, sheet "Internal" | Staff-hours table from another project | Excluded with reason |
+| Kenya_SME_Funder_Directory_2026_1.xlsm | Byte-identical to the Kenya file already imported (same SHA-256) | No change |
+
+Crosswalk: `a2f/importers/mappings/uganda_fsp_2025.yaml`. Decisions:
+- Canonical names fix spelling ("Centinary" → Centenary Bank); the original header is kept as an alias.
+- Ugandan banks are separate institutions from their Kenyan namesakes.
+- Local SACCOs and cooperatives are restricted to their districts; banks are not.
+- Ambiguous amounts are left empty, with the text kept in the amount notes.
+- Consumer products (salary and pension loans) are kept where they are the provider's main product and labelled as such.
+- Records are not tagged to a programme; the source file is recorded on each one.

@@ -1,0 +1,131 @@
+# Curated crosswalk: Uganda FSP field mapping (Mbale City, Butaleja and Bulambuli districts; rice value chain).
+# Sources (AMI field data, branch-level conversations):
+#   Uganda_FSP_1_Banks_product_features_2025-11-26.xls  sheet "FSP Mapping": providers in columns B..U, attributes in rows 4..17
+#   Uganda_FSP_2_Loan_requirements_2025-11-27.xls       sheet "FSP Mapping": providers in columns B..T, requirements in row 4
+# Both workbooks also carry an unrelated "Internal" sheet (staff-hours table) which is excluded.
+# Nothing here is a verified current fact: every record imports as needs_verification / availability unknown / draft.
+# Amounts are UGX unless stated. Where the text is ambiguous the numeric range is left empty and the text kept in ticket_note.
+# Canonical names correct obvious spelling in the source; the original header text is kept as an alias and in the ledger.
+
+as_of_features: "2025-11-26"   # workbook last-saved date (interview dates not recorded)
+as_of_requirements: "2025-11-27"
+country: UG
+
+feature_rows:            # 0-based row index in the features sheet -> meaning
+  product_name: 3
+  amount: 4
+  methodology: 5
+  target_groups: 6
+  interest: 7
+  repayment_frequency: 8
+  max_term: 9
+  grace: 10
+  application_fees: 11
+  penalties: 12
+  restructuring: 13
+  insurance: 14
+  gender: 15
+  risk_mitigation: 16
+
+providers:
+  - {key: stanbic, col: 1, req_col: 1, name: Stanbic Bank Uganda, type: commercial_bank, branch: "Mbale City (Republic Street)",
+     products: [{name: "Women agribusiness loan (individual; GROW / PSFU)", instrument_type: term_loan, purposes: [working_capital, growth_expansion],
+                 sectors: [agriculture_agribusiness], target_groups: [women, groups], min: 4000000, max: 200000000}]}
+  - {key: finance_trust, col: 2, req_col: 2, name: Finance Trust Bank, type: commercial_bank, branch: "Mbale City (Republic Street)",
+     products: [{name: "Agro production loan", instrument_type: term_loan, purposes: [agricultural_inputs, growth_expansion],
+                 sectors: [agriculture_agribusiness], target_groups: [youth, women], min: 4000000, max: null,
+                 note: "Max per farmer recorded as '10' (unit unclear); combined products up to 300 million depending on collateral."}]}
+  - {key: centenary, col: 3, req_col: 3, name: Centenary Bank, alias: "Centinary Bank", type: commercial_bank, branch: "Mbale City",
+     products: [{name: "Cent Agricultural ACF loan", instrument_type: term_loan, purposes: [agricultural_inputs, asset_purchase, growth_expansion],
+                 sectors: [agriculture_agribusiness], target_groups: [], min: 100000, max: 10000000000}]}
+  - {key: kcb_ug, col: 4, req_col: 4, name: KCB Bank Uganda, alias: "KCB (Mbale city)", type: commercial_bank, branch: "Mbale City",
+     products: [{name: "Agriculture Credit Facility (ACF), asset and group financing", instrument_type: term_loan, purposes: [agricultural_inputs, asset_purchase, growth_expansion],
+                 sectors: [agriculture_agribusiness], target_groups: [groups], min: null, max: 2100000000,
+                 note: "Grain trade limit recorded as 10 billion."}]}
+  - {key: dfcu, col: 5, req_col: 5, name: dfcu Bank, alias: "DFCU", type: commercial_bank, branch: "Mbale City",
+     products: [{name: "Empowering Women in Business loan", instrument_type: term_loan, purposes: [working_capital, asset_purchase],
+                 sectors: [general], target_groups: [women], min: 10000000, max: 1000000000,
+                 note: "Field note: loans to women operating as sole proprietors; not specific to agriculture."}]}
+  - {key: postbank, col: 6, req_col: 6, name: PostBank Uganda, alias: "Post Bank", type: commercial_bank, branch: "Mbale City",
+     products: [{name: "Agricultural loan (production, processing, marketing)", instrument_type: term_loan, purposes: [agricultural_inputs, working_capital, growth_expansion],
+                 sectors: [agriculture_agribusiness], target_groups: [], min: 100000, max: 50000000,
+                 note: "Amount recorded for micro business loans, 24 months (some 36). Value chains: coffee, dairy, poultry, grain."}]}
+  - {key: uba_ug, col: 7, req_col: 7, name: United Bank for Africa Uganda, alias: "UBA Bank (Mbale)", type: commercial_bank, branch: "Mbale",
+     products: [{name: "SME / working capital loan", instrument_type: working_capital_loan, purposes: [working_capital],
+                 sectors: [general], target_groups: [], min: null, max: 120000, currency: USD,
+                 note: "No specific agriculture loans; also salary, car and education loans."}]}
+  - key: equity_ug
+    col: 8
+    req_col: 8
+    name: Equity Bank Uganda
+    alias: "Equity Bank"
+    type: commercial_bank
+    branch: "Mbale"
+    split_reason: "Product row names five products with separate amounts."
+    products:
+      - {name: "Agric loan", instrument_type: term_loan, purposes: [agricultural_inputs, growth_expansion], sectors: [agriculture_agribusiness], target_groups: [], min: 5000000, max: 40000000}
+      - {name: "Micro loan", instrument_type: microloan, purposes: [working_capital], sectors: [general], target_groups: [], min: 5000000, max: 40000000}
+      - {name: "Group loan", instrument_type: group_loan, purposes: [working_capital, growth_expansion], sectors: [general], target_groups: [groups], min: 40000000, max: 100000000}
+      - {name: "Asset financing loan", instrument_type: asset_finance, purposes: [asset_purchase], sectors: [general], target_groups: [], min: null, max: 3000000000}
+      - {name: "Stock financing and unsecured bridge finance", instrument_type: working_capital_loan, purposes: [inventory, working_capital], sectors: [general], target_groups: [], min: null, max: null,
+        note: "Amount not provided ('NP')."}
+  - {key: opportunity_ug, col: 9, req_col: 9, name: Opportunity Bank Uganda, alias: "Opportunity Bank", type: commercial_bank, branch: "Mbale",
+     products: [{name: "Agriculture loans (production, processing, agric trade, marketing)", instrument_type: term_loan, purposes: [agricultural_inputs, working_capital, growth_expansion],
+                 sectors: [agriculture_agribusiness], target_groups: [], min: null, max: null,
+                 note: "Management did not share amounts or rates; terms depend on partnerships with institutions."}]}
+  - {key: dtb_ug, col: 10, req_col: 10, name: Diamond Trust Bank Uganda, alias: "Diamond Trust BanK", type: commercial_bank, branch: "Mbale City (Mbale SINO Industrial Park, Tirinyi Road)",
+     products: [{name: "Agriculture loans (micro and large: machinery, equipment, agro-processing, storage)", instrument_type: term_loan, purposes: [asset_purchase, growth_expansion],
+                 sectors: [agriculture_agribusiness], target_groups: [], min: null, max: 2100000000,
+                 note: "Max with 50% of the borrowed amount guaranteed by Government of Uganda."}]}
+  - {key: dukhill, col: 11, req_col: 11, name: DukHill Microfinance, alias: "DukHill Microfiance", type: mfi_non_deposit, branch: "Mbale City",
+     products: [{name: "Salary and pension-backed loans", instrument_type: term_loan, purposes: [other],
+                 sectors: [general], target_groups: [salaried_employees], min: null, max: 30000000,
+                 note: "Consumer lending to current and retired civil servants; not SME finance."}]}
+  - key: pride
+    col: 12
+    req_col: 12
+    name: Pride Microfinance
+    type: microfinance_bank
+    branch: "Mbale City"
+    split_reason: "Amount row gives separate ranges for individual micro loans and the large-scale scheme."
+    products:
+      - {name: "Agriculture micro loan (individual)", instrument_type: microloan, purposes: [agricultural_inputs, working_capital], sectors: [agriculture_agribusiness], target_groups: [women], min: 100000, max: 1000000}
+      - {name: "Large-scale farming and SACCO loan (GoU-backed interest-free scheme)", instrument_type: concessional_loan, purposes: [growth_expansion], sectors: [agriculture_agribusiness], target_groups: [groups], min: null, max: 5000000000}
+  - {key: msc, col: 13, req_col: 13, name: Microfinance Support Centre, alias: "Microfinance Support Center", type: state_development_finance, branch: "Mbale City",
+     products: [{name: "Credit facilities (agriculture, commercial, group, micro lease, common user facility, Islamic microfinance)", instrument_type: sme_loan_mixed,
+                 purposes: [agricultural_inputs, working_capital, asset_purchase, growth_expansion], sectors: [general, agriculture_agribusiness], target_groups: [groups], min: 5000000, max: 3000000000,
+                 note: "Lends to SACCOs, cooperatives, VSLAs, SMEs and organised microcredit institutions; individuals 18+ Ugandans."}]}
+  - {key: bugadde, col: 14, req_col: 14, name: Bugadde Cooperative, type: cooperative, branch: "Butaleja (Busolwe Town)", local: [UG-BUTALEJA],
+     products: [{name: "Multi-purpose member loans (business, school fees, agriculture, agro-marketing)", instrument_type: microloan, purposes: [agricultural_inputs, working_capital, other],
+                 sectors: [agriculture_agribusiness, general], target_groups: [groups], min: 100000, max: 5000000}]}
+  - {key: doho, col: 15, req_col: 15, name: "Doho Farmers' SACCO", type: sacco, branch: "Butaleja (Nampologoma Town)", local: [UG-BUTALEJA],
+     products: [{name: "Multi-purpose loans (agriculture, business, school fees, emergencies)", instrument_type: microloan, purposes: [agricultural_inputs, working_capital, other],
+                 sectors: [agriculture_agribusiness, general], target_groups: [groups], min: 100000, max: 5000000,
+                 note: "6-month term tagged to the rice crop cycle."}]}
+  - {key: sebei, col: 16, req_col: null, name: Sebei SACCO, type: sacco, branch: "HQ Kapchorwa; branches in Kween, Kapchorwa and Bulambuli", local: [UG-BULAMBULI, UG-KAPCHORWA, UG-KWEEN],
+     products: [{name: "Agriculture, horticulture and business loans", instrument_type: microloan, purposes: [agricultural_inputs, working_capital],
+                 sectors: [agriculture_agribusiness, general], target_groups: [youth, women, groups], min: 100000, max: 15000000,
+                 note: "Also market linkages and agriculture development services; members in 289 farmer groups."}]}
+  - {key: bulambuli_exodus, col: 17, req_col: 16, name: Bulambuli Exodus Women Entrepreneurs SACCO, type: sacco, branch: "Bulambuli", local: [UG-BULAMBULI],
+     products: [{name: "Multi-purpose loans (school fees, emergency, housing, asset financing)", instrument_type: group_loan, purposes: [asset_purchase, other],
+                 sectors: [general], target_groups: [women, groups], min: 50000, max: 1000000}]}
+  - key: ballona
+    col: 18
+    req_col: 17
+    name: Ballona Ventures
+    type: mfi_non_deposit
+    branch: "Mbale City"
+    split_reason: "Amount row gives separate ranges for SME and agriculture loans (consumer loans not imported as products)."
+    products:
+      - {name: "SME loan", instrument_type: sme_loan_mixed, purposes: [working_capital, growth_expansion], sectors: [general], target_groups: [women], min: 35000000, max: 700000000,
+        note: "Biggest product; targets 55% women-led SMEs and 75% rural enterprises. Asset collateral securing 100% of the loan."}
+      - {name: "Agriculture loan", instrument_type: term_loan, purposes: [agricultural_inputs, growth_expansion], sectors: [agriculture_agribusiness], target_groups: [], min: 25000000, max: 1000000000,
+        note: "Conflict in source: another line gives housing and agriculture loans 100K-5M."}
+  - {key: brac_ug, col: 19, req_col: 18, name: BRAC Uganda, alias: "BRAC (Tier 2 MFI)", type: microfinance_bank, branch: "Mbale City (RP Street)",
+     products: [{name: "Individual and group micro loans", instrument_type: group_loan, purposes: [working_capital],
+                 sectors: [general], target_groups: [women, groups], min: null, max: null,
+                 note: "Mainly solidarity-group lending; clients almost 100% women. Amounts in source refer to deposits (300K minimum, 10M individual cap)."}]}
+  - {key: platinum, col: 20, req_col: 19, name: Platinum Credit, type: mfi_non_deposit, branch: "Mbale City",
+     products: [{name: "Working capital and SME loans", instrument_type: sme_loan_mixed, purposes: [working_capital, growth_expansion],
+                 sectors: [general], target_groups: [salaried_employees], min: null, max: null, channels: [mobile_ussd, branch],
+                 note: "Also logbook, car bond and salary loans (salary loans max 30M); USSD *249."}]}

@@ -66,7 +66,7 @@ def run_bootstrap() -> dict:
 
             from a2f.importers.workbooks import import_workbook
             imports = []
-            for f in sorted((ROOT / "data" / "legacy").glob("*.xls[xm]")):
+            for f in sorted(p for p in (ROOT / "data" / "legacy").glob("*.xls*") if p.suffix.lower() in (".xls", ".xlsx", ".xlsm")):
                 with system_session(owner=True) as db:
                     r = import_workbook(db, f, actor="bootstrap")
                 imports.append({"file": f.name, "skipped": bool(r.get("skipped")), "batch_id": r.get("batch_id")})

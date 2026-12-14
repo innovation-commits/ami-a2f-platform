@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block title %}Change log{% endblock %}
+{% block content %}
+<h1>Change <span class="accent">log</span></h1>
+<p class="sub">Every change to the database in one place: what changed, from what to what, who did it, when and why. Download it as a spreadsheet to open in Google Sheets or Excel; each download is the complete, current log.</p>
+<form class="card filters" method="get" action="/changes">
+  <div class="wide"><label for="q">Search (record ID, person, action or reason)</label><input id="q" type="text" name="q" value="{{ f.q }}"></div>
+  <div><label for="etype">Record type</label><select id="etype" name="etype"><option value="">Any</option>{% for k, v in types.items() %}<option value="{{ k }}" {% if f.etype == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
+  <div><label for="d1">From</label><input id="d1" type="date" name="d1" value="{{ f.d1 }}"></div>
+  <div><label for="d2">To</label><input id="d2" type="date" name="d2" value="{{ f.d2 }}"></div>
+  <div><button class="btn">Filter</button> <a href="/changes">Reset</a></div>
+</form>
+<p><a class="btn small brand" href="/changes.xlsx{{ ('?' ~ qs) if qs else '' }}">Download spreadsheet (.xlsx)</a> <a class="btn small secondary" href="/changes.csv{{ ('?' ~ qs) if qs else '' }}">Download CSV</a>
+  <span class="small muted"> · Automatic copy to a Google Sheet is not set up yet (needs a Google service account from AMI IT).</span></p>
+<div class="card table-wrap" style="padding:0"><table>
+<tr><th>When</th><th>Who</th><th>Action</th><th>Record</th><th>What changed</th><th>Reason</th></tr>
+{% for r in rows %}<tr>
+  <td class="nowrap small">{{ r.at.strftime('%Y-%m-%d %H:%M') if r.at else '' }}</td>
+  <td class="small">{{ r.actor_name }}<div class="muted">{{ r.actor_role }}</div></td>
+  <td class="small">{{ r.action_label }}</td>
+  <td class="small">{{ r.type_label }}<div><span class="mono">{{ r.entity_id }}</span></div>{% if r.entity_name %}<div class="muted">{{ r.entity_name[:90] }}</div>{% endif %}</td>
+  <td class="small">{% for c in r.changes %}<div>{{ c }}</div>{% else %}<span class="muted">—</span>{% endfor %}</td>
+  <td class="small">{{ r.rationale or '' }}</td>
+</tr>{% else %}<tr><td colspan="6" class="muted">No changes match.</td></tr>{% endfor %}
+</table></div>
+{% if rows|length >= 500 %}<p class="small muted">Showing the latest 500. The download includes everything that matches your filters.</p>{% endif %}
+{% endblock %}

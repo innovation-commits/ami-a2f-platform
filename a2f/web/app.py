@@ -24,10 +24,14 @@ def create_app() -> FastAPI:
     from a2f.api.v1 import router as api
     from a2f.web.routes_admin import router as admin
     from a2f.web.routes_catalogue import router as catalogue
+    from a2f.web.routes_editor import router as editor_routes
+    from a2f.web.routes_changes import router as changes_routes
     from a2f.web.routes_work import router as work
     app.include_router(work)
     app.include_router(catalogue)
     app.include_router(admin)
+    app.include_router(editor_routes)
+    app.include_router(changes_routes)
     app.include_router(api)
 
     def is_api(request: Request) -> bool:

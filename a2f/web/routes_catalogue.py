@@ -150,6 +150,8 @@ def explorer_query(db: DB, f: dict, limit: int = 300) -> list[dict]:
         where.append("NOT p.is_demo")
     if not f.get("include_retired"):
         where.append("p.publication_state NOT IN ('retired')")
+    if not f.get("include_inactive"):
+        where.append("i.operating_status <> 'inactive'")
     if f.get("amount"):
         try:
             params["amount"] = float(f["amount"])
@@ -174,7 +176,7 @@ def explorer_query(db: DB, f: dict, limit: int = 300) -> list[dict]:
 
 
 FILTER_KEYS = ("q", "country", "instrument_class", "sector", "stage", "target_group", "purpose", "verification", "publication",
-               "availability", "institution_type", "access_route", "sort", "published_only", "include_demo", "include_retired",
+               "availability", "institution_type", "access_route", "sort", "published_only", "include_demo", "include_retired", "include_inactive",
                "amount", "currency", "deadline_before")
 
 
@@ -242,8 +244,15 @@ def product_detail(pid: str, request: Request, user=Depends(require("catalogue.r
                      p=pid, rids=[r["rule_id"] for r in rules] or [""]) if internal else []
     lineage = db.all("SELECT file_name, sheet_name, row_ref, disposition, reason FROM import_ledger WHERE :p = ANY(target_refs) ORDER BY sheet_name, row_ref", p=pid) if internal else []
     programmes = db.all("SELECT g.programme_id, g.name, pp.relation FROM programme_product pp JOIN programme g USING (programme_id) WHERE pp.product_id = :p", p=pid)
+    extra = {}
+    if can(user["role"], "catalogue.edit"):
+        extra["attributes"] = db.all("SELECT code, label FROM sme_attribute ORDER BY sort_order")
+        extra["doc_types"] = db.all("""SELECT t.code, coalesce(p.label || ': ', '') || t.label AS label FROM taxonomy_term t
+                                       LEFT JOIN taxonomy_term p ON p.taxonomy = 'document_type' AND p.code = t.parent_code
+                                       WHERE t.taxonomy = 'document_type' ORDER BY coalesce(p.sort_order, t.sort_order), t.sort_order""")
     return render(request, "product.html", dict(p=p, coverage=coverage, rules=rules, docs=docs, calls=calls, evidence=evidence,
-                                                 versions=versions, history=history, lineage=lineage, programmes=programmes, internal=internal))
+                                                 versions=versions, history=history, lineage=lineage, programmes=programmes, internal=internal,
+                                                 **extra))
 
 
 @router.post("/records/{etype}/{eid}/verify", dependencies=[Depends(check_csrf)])

@@ -26,6 +26,12 @@ Build date: 17 November 2026. Environment: cloud build container with PostgreSQL
 | Programme / country views as saved filters | **Working** | walkthrough |
 | Approved-records export (JSON/CSV) and feed API | **Working, tested**; currently returns 0 records because nothing real is verified yet | `test_reviewer_then_publisher_flow` |
 | Admin: users, roles, API keys, taxonomies, countries, dictionary, audit, imports, decisions | **Working** | smoke test |
+| Record editor (PRD FR-02): create/edit funders, products, calls, rules, documents; material edits force re-verification | **Working, tested** | `test_editor.py` |
+| Mark funder inactive (excluded from matching, feed and default search; kept for history) | **Working, tested** | `test_editor.py` |
+| Change log page + spreadsheet/CSV download (one rolling file) | **Working, tested** | `test_editor.py` |
+| Automatic copy of the change log to a Google Sheet | **Unconfigured**: needs a Google service account from AMI IT | — |
+| Uganda FSP import (.xls) | **Working, tested**: 20 providers, 26 products | `test_import_uganda.py` |
+| SME profile from diagnostic report | **Not started**: waiting for a sample report | — |
 | Backups: pg_dump script + restore check | **Working, tested once** | restore check matched all key tables |
 | Docker / compose deployment | **Written, not built or run** | no Docker daemon available |
 | SSO, MFA, password reset, login rate limiting | **Future work** | — |
